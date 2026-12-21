@@ -1,7 +1,7 @@
 {
   "name": "bdhv-autocomplete",
   "private": true,
-  "version": "2.0.6",
+  "version": "2.0.7",
   "type": "module",
   "scripts": {
     "test": "node --test tests/backend.test.mjs tests/answers.test.mjs tests/exchange.test.mjs tests/conditions.test.mjs tests/background-v2.test.mjs tests/video-progress.test.mjs",

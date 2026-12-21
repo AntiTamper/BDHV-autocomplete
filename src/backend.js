@@ -519,10 +519,10 @@ export function createBackend({ courseId = COURSE_ID, fetchImpl = fetch, storage
     if (lesson.type === "quiz") throw new BackendError("unsupported");
     if (lesson.complete) return { complete: true };
     const raw = await request("learner/get-course-content-detail", { courseContentId: lesson.id }, { signal });
+    if (raw?.id !== lesson.enrollmentId || raw.courseContentId !== lesson.id) throw new BackendError("scope");
     const timeLearned = Number.isFinite(raw?.timeLearned) && raw.timeLearned >= 0 ? raw.timeLearned : 0;
-    const learned = lesson.type === "video" ? videoCompletionSeconds(raw)
-      : Number.isFinite(raw?.time) && raw.time >= 0 ? Math.min(timeLearned, raw.time) : timeLearned;
-    const completeRatio = Number.isFinite(raw?.completeRatio) && raw.completeRatio >= 0 ? Math.min(100, Math.max(100, raw.completeRatio)) : 100;
+    const learned = Number.isFinite(raw?.time) && raw.time >= 0 ? Math.min(timeLearned, raw.time) : timeLearned;
+    const completeRatio = 100;
     const result = await request("learner/set-complete-course-content-basic", null, {
       signal,
       method: "POST",
@@ -566,6 +566,51 @@ export function createBackend({ courseId = COURSE_ID, fetchImpl = fetch, storage
       Number.isFinite(verified.timeLearned) && verified.timeLearned >= learned };
   }
 
+  async function finishVideo(id, signal) {
+    const initial = await readLesson(id, signal);
+    if (initial.type !== "video") throw new BackendError("unsupported");
+    if (initial.blocked) throw new BackendError("locked", conditionList(initial.conditions));
+    let complete = initial.complete;
+    const errors = [];
+    let progress = false;
+    let progressError = null;
+    let basicOutcome = "skipped";
+    let statusOutcome = "skipped";
+    const attempt = async operation => {
+      try { return await operation(); }
+      catch (error) {
+        if (signal?.aborted || error?.name === "AbortError" || !(error instanceof BackendError) ||
+            ["authentication", "condition", "locked", "scope", "schema"].includes(error.kind)) throw error;
+        errors.push(error);
+        return null;
+      }
+    };
+    // Match the portal button's completion-first sequence. Percentage saves are a separate result.
+    if (!complete) {
+      const basic = await attempt(() => completeBasicLesson(id, signal));
+      complete = basic?.complete === true;
+      basicOutcome = complete ? "complete" : basic ? basic.rejected ? "rejected" : "unconfirmed" : errors.at(-1)?.kind ?? "error";
+    }
+    const previousErrorCount = errors.length;
+    const progressResult = await attempt(() => setVideoProgress(id, signal));
+    progress = progressResult?.progress === true;
+    if (!progress) progressError = errors.length > previousErrorCount ? errors.at(-1) : new BackendError("server", [], "video progress not confirmed");
+    if (!complete) {
+      const status = await attempt(() => completeLesson(id, signal));
+      complete = status?.complete === true;
+      statusOutcome = complete ? "complete" : status ? status.rejected ? "rejected" : "unconfirmed" : errors.at(-1)?.kind ?? "error";
+    }
+    if (!complete) {
+      const fresh = await readCourse(signal);
+      complete = fresh.activities.find(item => item.id === initial.id)?.complete === true;
+    }
+    if (!complete) {
+      const error = progressError ?? errors.at(-1);
+      throw new BackendError(error?.kind ?? "server", [], `basic=${basicOutcome}; status=${statusOutcome}; ${error?.detail || "video completion not confirmed"}`);
+    }
+    return { complete: true, progress, progressError: progressError ? { kind: progressError.kind, detail: progressError.detail } : null };
+  }
+
   async function readFailedAttempt(id, signal) {
     await readCourse(signal);
     const lesson = await readLesson(id, signal);
@@ -587,6 +632,6 @@ export function createBackend({ courseId = COURSE_ID, fetchImpl = fetch, storage
 
   return {
     readCourse, readLesson, readQuiz, readQuizReview, initializeQuiz, syncQuizCompletion,
-    startQuiz, submitQuiz, readResult, completeLesson, completeBasicLesson, setVideoProgress, readFailedAttempt, retryQuiz,
+    startQuiz, submitQuiz, readResult, completeLesson, completeBasicLesson, setVideoProgress, finishVideo, readFailedAttempt, retryQuiz,
   };
 }

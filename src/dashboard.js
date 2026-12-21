@@ -239,34 +239,12 @@ export function startDashboard() {
             if (lesson.blocked) throw new BackendError("locked", lesson.conditions.map(c => ({ message: c.code, location: c.lessonId })));
             if (completing) {
               if (lesson.complete) { finish("Already complete"); return; }
-              mark("Auto-sending required duration and 100% progress");
-              const progress = await api.setVideoProgress(activity.id, signal);
-              if (!progress.progress) throw new Error(progress.rejected ? "Portal rejected video progress." : "100% progress was not confirmed.");
-              mark("Confirming completion");
-              let result = null;
-              let primaryError = null;
-              try {
-                result = await api.completeLesson(activity.id, signal);
-              } catch (error) {
-                if (signal.aborted || error?.name === "AbortError" || (error instanceof BackendError && ["authentication", "condition", "locked"].includes(error.kind))) throw error;
-                primaryError = error;
-              }
-              if (!result?.complete) {
-                // Fallback to portal's official button-completion endpoint (learner/set-complete-course-content-basic).
-                try {
-                  const basic = await api.completeBasicLesson(activity.id, signal);
-                  if (basic.complete) result = basic;
-                } catch (basicError) {
-                  if (signal.aborted || basicError?.name === "AbortError" || (basicError instanceof BackendError && ["authentication", "condition", "locked"].includes(basicError.kind))) throw basicError;
-                  if (!primaryError) primaryError = basicError;
-                }
-              }
-              if (!result?.complete) {
-                if (primaryError) throw primaryError;
-                throw new Error(result?.rejected ? "Portal rejected completion (requirements not met)." : "Completion was not confirmed.");
-              }
+              mark("Requesting lesson completion");
+              const result = await api.finishVideo(activity.id, signal);
+              if (!result.complete) throw new Error("Video completion was not confirmed.");
               confirmed.add(activity.id);
-              finish("100% · Complete");
+              finish(result.progress ? "100% · Complete"
+                : `Complete · percentage sync blocked${result.progressError?.detail ? ` (${result.progressError.detail})` : ""}`);
             } else {
               const remainingWatch = !lesson.complete && Number.isFinite(lesson.requiredSeconds) && lesson.requiredSeconds > 0 && Number.isFinite(lesson.learnedSeconds) && lesson.learnedSeconds < lesson.requiredSeconds
                 ? Math.ceil(lesson.requiredSeconds - lesson.learnedSeconds)

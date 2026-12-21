@@ -805,7 +805,7 @@ test('completeBasicLesson uses set-complete-course-content-basic and BackendErro
   assert.deepEqual(await backend.completeBasicLesson(syntheticIds.video), { complete: true });
   const post = postCalls(calls)[0];
   assert.equal(post.url.pathname, '/api/learner/set-complete-course-content-basic');
-  assert.deepEqual(JSON.parse(post.options.body), { CourseContentId: syntheticIds.video, allTimeLearned: 300, completeRatio: 100 });
+  assert.deepEqual(JSON.parse(post.options.body), { CourseContentId: syntheticIds.video, allTimeLearned: 120, completeRatio: 100 });
 
   const { backend: errBackend } = makeBackend([
     new Response(JSON.stringify({ code: 400, message: 'CSE_TimeFinishLargeTime', data: null }), { status: 400 }),

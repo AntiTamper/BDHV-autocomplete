@@ -26,6 +26,7 @@ try {
   let deadline = false;
   let alternating = false;
   let rejectVideoProgress = false;
+  let rejectVideoCompletion = false;
   const chain = [11, 21, 12, 22, 13, 23, 14];
   const quizIds = [21, 22, 23];
   const videos = [11, 12, 13, 14];
@@ -181,7 +182,8 @@ try {
     } else if (path.endsWith('/update-status-complete')) {
       writes.push({ path, body });
       const lessonId = body.id - 1000;
-      if (lessonId === 2141) {
+      if (rejectVideoCompletion) { status = 400; code = 400; data = false; }
+      else if (lessonId === 2141) {
         // Simulate video whose completion uses set-complete-course-content-basic instead of update-status-complete!
         status = 400; code = 400; data = null;
       } else if (lessonId >= 2141 && lessonId <= 2144) completed214.add(lessonId);
@@ -190,8 +192,12 @@ try {
     } else if (path.endsWith('/set-complete-course-content-basic')) {
       writes.push({ path, body });
       assert.equal(body.completeRatio, 100);
-      completed214.add(body.CourseContentId);
-      data = true;
+      if (rejectVideoCompletion) data = false;
+      else {
+        if (body.CourseContentId >= 2141 && body.CourseContentId <= 2144) completed214.add(body.CourseContentId);
+        else completed.add(body.CourseContentId);
+        data = true;
+      }
     } else if (path.endsWith('/get-list-course-content-test-question')) {
       if (id >= 3412 && id <= 3414) {
         status = 500; code = 500; data = null;
@@ -379,8 +385,8 @@ try {
   assert.equal(completed.size, 7, JSON.stringify(alternatingState));
   assert.match(alternatingState.status, /^Course complete/);
   const acceptedOrder = writes.slice(chainWrites)
-    .filter(x => x.path.endsWith('/update-status-complete') || x.path.endsWith('/set-answer-question'))
-    .map(x => x.body.courseContentId ?? x.body.id - 1000);
+    .filter(x => x.path.endsWith('/set-complete-course-content-basic') || x.path.endsWith('/set-answer-question'))
+    .map(x => x.body.courseContentId ?? x.body.CourseContentId ?? x.body.id - 1000);
   assert.deepEqual(acceptedOrder, chain, 'Video and quiz dependencies must alternate in server-confirmed order');
 
   completed.clear(); ratio.clear();
@@ -394,7 +400,7 @@ try {
   assert.match(missingState.status, /^Stopped/);
   assert.equal(writes.slice(stoppedWrites).filter(x => x.path.endsWith('/set-answer-question')).length, 0);
 
-  // A rejected automatic progress request must stop immediately, with no playback polling.
+  // A progress rejection must not block completion through the normal portal button endpoint.
   rejectVideoProgress = true;
   completed.clear(); ratio.clear();
   const beforeRejectedWrites = writes.length;
@@ -406,6 +412,21 @@ try {
   const rejectedWrites = writes.slice(beforeRejectedWrites);
   assert.equal(rejectedWrites.filter(x => x.path.endsWith('/update-course-content-user')).length, 1);
   assert.equal(rejectedWrites.filter(x => x.path.endsWith('/update-status-complete')).length, 0);
+  assert.equal(completed.size, 1, 'Basic completion must succeed independently of progress rejection');
+  assert.ok(rejectedState.rows.some(row => row.status.startsWith('Complete · percentage sync blocked')));
+  assert.ok(rejectedWrites[0].path.endsWith('/set-complete-course-content-basic'));
+  assert.equal(rejectedWrites[0].body.allTimeLearned, 0, 'Portal button uses recorded time');
+  rejectVideoCompletion = true; completed.clear(); ratio.clear();
+  const allRejectedStart = writes.length;
+  await command({ action: 'complete-video', inOrder: true });
+  const allRejectedState = await waitDone();
+  assert.equal(completed.size, 0);
+  assert.ok(allRejectedState.rows.some(row => row.status.startsWith('Portal error: participation')));
+  const allRejectedWrites = writes.slice(allRejectedStart);
+  assert.equal(allRejectedWrites.filter(x => x.path.endsWith('/set-complete-course-content-basic')).length, 1);
+  assert.equal(allRejectedWrites.filter(x => x.path.endsWith('/update-course-content-user')).length, 1);
+  assert.equal(allRejectedWrites.filter(x => x.path.endsWith('/update-status-complete')).length, 1);
+  rejectVideoCompletion = false;
   rejectVideoProgress = false;
 
   // 3. Course 341 simulation: Completed quiz question detection via Xem ket qua + completed-export confirmation!
@@ -482,8 +503,8 @@ try {
   assert.equal(completed.size, 7, JSON.stringify(inOrderState));
   assert.match(inOrderState.status, /^Course complete/);
   const inOrderAccepted = writes.slice(inOrderBeforeWrites)
-    .filter(x => x.path.endsWith('/update-status-complete') || x.path.endsWith('/set-answer-question'))
-    .map(x => x.body.courseContentId ?? x.body.id - 1000);
+    .filter(x => x.path.endsWith('/set-complete-course-content-basic') || x.path.endsWith('/set-answer-question'))
+    .map(x => x.body.courseContentId ?? x.body.CourseContentId ?? x.body.id - 1000);
   assert.deepEqual(inOrderAccepted, chain, 'Explicit inOrder mode must complete in exact dependency order');
 
   // 5. Visual verification of popup in light, dark, and populated completed-export warning banner!
@@ -577,7 +598,7 @@ try {
   assert.deepEqual(confirmResult.lastCmd, { action: 'complete-video', inOrder: true });
 
   assert.deepEqual(errors, []);
-  console.log('PASS: all 3 courses (456, 341 completed-review, 214 fresh-init); adaptive + explicit in-order sequential completion; completed quiz detection via Xem ket qua; completed-export confirmation banner; transient notice persistence; remote-over-bundled precedence; already-complete video skip; uninitialized quiz init; 0-retake handling; dark/light UI; direct autosend rejects without playback polling; no page errors.');
+  console.log('PASS: all 3 courses (456, 341 completed-review, 214 fresh-init); adaptive + explicit in-order sequential completion; completed quiz detection via Xem ket qua; completed-export confirmation banner; transient notice persistence; remote-over-bundled precedence; already-complete video skip; uninitialized quiz init; 0-retake handling; dark/light UI; progress rejection does not prevent verified completion; all-route rejection stops; no page errors.');
 } finally {
   await context.close();
 }
