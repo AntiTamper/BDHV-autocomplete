@@ -60,8 +60,11 @@ export function videoCompletionSeconds(data) {
     const value = data?.[field];
     if (value !== null && value !== undefined && (!Number.isFinite(value) || value < 0)) throw new BackendError("schema");
   }
-  if (data.time > 0) return data.time;
-  return Math.max(data.minuteOfLearn ?? 0, data.timeLearned ?? 0);
+  const duration = data.time > 0 ? data.time : null;
+  const required = data.minuteOfLearn > 0 ? data.minuteOfLearn : null;
+  if (duration !== null && required !== null && required > duration) throw new BackendError("schema", [], "required video time exceeds duration");
+  const target = Math.max(required ?? duration ?? 0, data.timeLearned ?? 0);
+  return duration === null ? target : Math.min(target, duration);
 }
 
 function conditionList(conditions) {

@@ -98,7 +98,7 @@ try {
     if (rejectVideoProgress && path.endsWith('/update-course-content-user')) {
       writes.push({ path, body });
       assert.equal(body.completeRatio, 100);
-      assert.equal(body.allTimeLearned, 120);
+      assert.equal(body.allTimeLearned, 30);
       return route.fulfill({ status: 400, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': origin }, body: JSON.stringify({ code: 400, data: false, errors: [{ location: 'TimeLearned', message: 'USR_ValueInvalid' }] }) });
     }
     active++;
@@ -163,7 +163,7 @@ try {
       } else if (id >= 2141 && id <= 2144) {
         data = { courseContentId: id, id: id + 1000, contentArchiveTypeId: id === 2141 ? 4 : 10, isComplete: completed214.has(id), statusName: completed214.has(id) ? 'CourseService.LearnerCompleted' : 'CourseService.LearnerStudying', timeLearned: ratio214.has(id) ? 120 : null, time: 120, completeRatio: ratio214.has(id) ? 100 : null };
       } else {
-        data = { courseContentId: id, id: id + 1000, contentArchiveTypeId: videos.includes(id) ? 4 : 10, isComplete: completed.has(id), statusName: completed.has(id) ? 'CourseService.LearnerCompleted' : 'CourseService.LearnerStudying', timeLearned: ratio.has(id) ? 120 : 10, time: 120, completeRatio: ratio.has(id) ? 100 : 8 };
+        data = { courseContentId: id, id: id + 1000, contentArchiveTypeId: videos.includes(id) ? 4 : 10, isComplete: completed.has(id), statusName: completed.has(id) ? 'CourseService.LearnerCompleted' : 'CourseService.LearnerStudying', timeLearned: ratio.has(id) ? 30 : 0, time: 42, minuteOfLearn: 30, completeRatio: ratio.has(id) ? 100 : 8 };
       }
     } else if (path.endsWith('/update-course-content-user')) {
       writes.push({ path, body });
@@ -174,7 +174,7 @@ try {
         ratio214.add(2141);
       } else {
         assert.equal(body.completeRatio, 100);
-        assert.equal(body.allTimeLearned, 120);
+        assert.equal(body.allTimeLearned, 30);
         ratio.add(lessonId);
       }
       data = true;

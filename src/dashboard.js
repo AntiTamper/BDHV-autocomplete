@@ -239,7 +239,7 @@ export function startDashboard() {
             if (lesson.blocked) throw new BackendError("locked", lesson.conditions.map(c => ({ message: c.code, location: c.lessonId })));
             if (completing) {
               if (lesson.complete) { finish("Already complete"); return; }
-              mark("Auto-sending full duration and 100% progress");
+              mark("Auto-sending required duration and 100% progress");
               const progress = await api.setVideoProgress(activity.id, signal);
               if (!progress.progress) throw new Error(progress.rejected ? "Portal rejected video progress." : "100% progress was not confirmed.");
               mark("Confirming completion");

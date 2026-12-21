@@ -641,17 +641,17 @@ test('does not write completion for locked or suspended lessons', async () => {
   }
 });
 
-test('updates the video percentage with full declared duration and verifies stored time', async () => {
+test('updates the video percentage with declared minimum time and verifies stored time', async () => {
   const raw = syntheticLessonData(syntheticIds.video, { completeRatio: 12, time: 600, timeLearned: 90 });
   const { backend, calls } = makeBackend([
     jsonResponse(syntheticCourseData()), jsonResponse(raw), jsonResponse(raw),
-    jsonResponse(true), jsonResponse({ ...raw, completeRatio: 100, timeLearned: 600 }),
+    jsonResponse(true), jsonResponse({ ...raw, completeRatio: 100, timeLearned: 300 }),
   ]);
   assert.deepEqual(await backend.setVideoProgress(syntheticIds.video), { progress: true });
   const write = calls.find(call => methodOf(call) === 'POST');
   assert.equal(write.url.pathname, '/api/learner/update-course-content-user');
   assert.deepEqual(JSON.parse(write.options.body), {
-    id: syntheticIds.video + 100_000, completeRatio: 100, allTimeLearned: 600,
+    id: syntheticIds.video + 100_000, completeRatio: 100, allTimeLearned: 300,
   });
 });
 
@@ -779,11 +779,11 @@ test('handles HTTP 502 non-JSON as server error, nullable video ratio/time, and 
   const rawNull = syntheticLessonData(syntheticIds.video, { completeRatio: null, time: 600, timeLearned: null });
   const { backend: nullVideoBackend, calls: nullCalls } = makeBackend([
     jsonResponse(syntheticCourseData()), jsonResponse(rawNull), jsonResponse(rawNull),
-    jsonResponse(true), jsonResponse({ ...rawNull, completeRatio: 100, timeLearned: 600 }),
+    jsonResponse(true), jsonResponse({ ...rawNull, completeRatio: 100, timeLearned: 300 }),
   ]);
   assert.deepEqual(await nullVideoBackend.setVideoProgress(syntheticIds.video), { progress: true });
   const write = nullCalls.find(c => methodOf(c) === 'POST');
-  assert.deepEqual(JSON.parse(write.options.body), { id: syntheticIds.video + 100_000, completeRatio: 100, allTimeLearned: 600 });
+  assert.deepEqual(JSON.parse(write.options.body), { id: syntheticIds.video + 100_000, completeRatio: 100, allTimeLearned: 300 });
 
   const folderCourse = syntheticCourseData();
   folderCourse.contents.unshift({ listCourseContent: null, contentArchiveTypeId: 13, children: null });
@@ -805,7 +805,7 @@ test('completeBasicLesson uses set-complete-course-content-basic and BackendErro
   assert.deepEqual(await backend.completeBasicLesson(syntheticIds.video), { complete: true });
   const post = postCalls(calls)[0];
   assert.equal(post.url.pathname, '/api/learner/set-complete-course-content-basic');
-  assert.deepEqual(JSON.parse(post.options.body), { CourseContentId: syntheticIds.video, allTimeLearned: 600, completeRatio: 100 });
+  assert.deepEqual(JSON.parse(post.options.body), { CourseContentId: syntheticIds.video, allTimeLearned: 300, completeRatio: 100 });
 
   const { backend: errBackend } = makeBackend([
     new Response(JSON.stringify({ code: 400, message: 'CSE_TimeFinishLargeTime', data: null }), { status: 400 }),
@@ -826,5 +826,5 @@ test('completeBasicLesson uses set-complete-course-content-basic and BackendErro
     }), { status: 400 }),
   ]);
   await assert.rejects(participationBackend.setVideoProgress(syntheticIds.video), error =>
-    error.kind === 'participation' && error.detail.includes('TimeLearned:USR_ValueInvalid') && error.detail.includes('[s=344,t=0,d=344,m=240]'));
+    error.kind === 'participation' && error.detail.includes('TimeLearned:USR_ValueInvalid') && error.detail.includes('[s=240,t=0,d=344,m=240]'));
 });
