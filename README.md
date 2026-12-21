@@ -1,38 +1,27 @@
 # BDHV Course Assistant
 
-Chrome MV3 extension for bacninhedu.cls.vn. Version 2.0.2 adds the same plain light/dark dashboard in the extension popup and an injected **Course tools** panel.
+Chrome MV3 extension for `bacninhedu.cls.vn`. Version `2.0.4` provides a unified light/dark dashboard in both the extension popup and the injected **Course tools** panel.
 
 ## Use
 
-1. Load the `BDHV-backend-extension` folder unpacked, or extract the ZIP and load its contents. Reload an existing installation, then refresh the portal tab.
-2. Select a detected course. Detection uses the current course URL and course links on the current page; visit the portal course listing to expose other course links.
-3. **Scan video** lists video status. **Complete video** starts the selected course operation: it sends and verifies video progress and completion, and automatically completes quizzes with known answers when needed. Four video jobs run concurrently.
-4. **Scan quizz** reads every quiz in the selected course and checks local and GitHub answers. Already completed quizzes are listed; the portal may not expose their questions. Locked, unavailable, and unsupported quizzes remain visible as errors rather than silently disappearing.
-5. **Export quizz** downloads a version 2 JSON file. Copy the prompt under **AI prompt & answer source**, attach the JSON to an AI of your choice, then use **Import quizz** on its returned JSON. Import validates the selected course, questions, choices, and answer counts and never submits anything.
-6. **Complete quizz** starts the same course operation, automatically completing videos and scanning fresh quiz attempts. It matches answers by question plus the entire option set and submits quizzes with all answers available. Three quiz jobs run concurrently. Unknown or conflicting answers are skipped. Failed completed attempts can be retried once per click through the portal's ordinary retry endpoint.
+1. Load the `BDHV-backend-extension` folder unpacked, or extract `BDHV-backend-extension.zip` and load its contents. Reload an existing installation, then refresh the portal tab.
+2. Select a detected course. Detection supports `/students/detail-course/:id`, `/edu/students/detail-course/:id`, `/course/detail/:id`, and `/edu/course/detail/:id` links and updates automatically on SPA navigation.
+3. **Check videos** lists video status and any remaining portal watch-time requirement without writing. **Finish videos in order** runs course-wide completion step by step in syllabus order (skips already-completed videos, sends and verifies 100% progress with `allTimeLearned` set to the declared full video duration (`time`, in seconds; required duration is the fallback when no duration exists), confirms completion via `update-status-complete` with fallback to `set-complete-course-content-basic`, rechecks, and advances to unlock dependent quizzes/lessons). If the portal enforces minimum watch time (`TimeLearned: USR_ValueInvalid`), **Finish videos in order** switches to watch-and-advance: the server still decides whether to accept the requested duration. Keep the lesson playing on the portal; the extension polls the portal's recorded watch time every 10 s, and once it reaches the requirement it sends 100% progress and completion and moves to the next lesson. **Check videos** shows each remaining watch time plus a course total.
+4. **Check quizzes** reads every quiz in the selected course and checks loaded, shared, and bundled answers without mutating anything. For already-completed quizzes (or prior failed attempts), it reads the portal's **Xem kết quả** endpoint (`learner/get-list-course-content-test-question-result`) to grab questions and any server-revealed official answers (`reviewId = 3`). If the portal disables review (`reviewId = 1`), it reports that clearly.
+5. **Save questions** validates that questions exist (blocking empty 0-question saves). When found questions include already-completed quizzes, an inline banner asks whether to save **Unfinished only** or **Save all** / **Save completed**. Open **Get quiz answers with AI** to copy instructions, attach the saved JSON to an AI, then click **Load answers**.
+6. **Finish quizzes** runs course-wide completion (auto-switching to sequential order if `CSE_StudyInOrder` is detected). For never-started quizzes on new courses, it initializes the quiz attempt once via `learner/generate-data-user`. Failed attempts with remaining retakes are retried at most once per click; attempts with zero retakes left stop cleanly.
 
-**Stop** cancels queued work and pending fetches. A request already accepted by the server may still finish; inspect the portal before retrying after cancellation or an ambiguous error. There is no automatic mutation retry and no fixed runtime guarantee. Per-course locks prevent simultaneous jobs from different tabs. Reload a stale locked tab to release its lock.
+**Stop** cancels queued work, pending fetches, and answer-bank lookups immediately without counting stopped items as errors. Per-course locks prevent simultaneous jobs from different tabs without blocking behind GitHub lookups.
 
 ## Shared answers
 
-`answers/341.json` holds 79 existing inferred answer entries. They are not all verified against portal grading. Review incorrect answers before retrying. An imported nonempty answer overrides shared answers for the same question and choices; conflicting shared answers are skipped.
+`answers/341.json` holds 79 existing inferred answer entries (not all verified against portal grading). Precedence is: imported local answers > GitHub answers > bundled answers; conflicting entries within the same source are skipped.
 
-After a quiz scan, the extension checks `https://raw.githubusercontent.com/AntiTamper/BDHV-autocomplete/HEAD/answers/<courseId>.json`. The repository can be changed in the dashboard. Public GitHub JSON is fetched as data only; no remote JavaScript runs. No GitHub token is requested. Private repositories require local import instead.
-
-New course answer files should use the version 2 JSON exported by that course. Existing version 1 `{ "version": 1, "entries": [{ "question": "...", "options": ["..."], "answers": ["..."] }] }` banks are also supported for shared files.
-
-The extension uses the signed-in portal session in memory. Exported files contain course IDs, quiz IDs, question text, choices, and answers, without credentials or session tokens. Nothing is automatically uploaded to GitHub or an AI. Only the selected course is requested; server locks and suspension checks remain enforced. Different portal deployments and media/grouped questions may need adapters.
+After a quiz scan, the extension checks `https://raw.githubusercontent.com/AntiTamper/BDHV-autocomplete/HEAD/answers/<courseId>.json`. The repository can be changed in the dashboard (`owner/repository`, rejecting `.`/`..` path segments). Public GitHub JSON is fetched as data only; no remote JavaScript runs and no GitHub token is requested.
 
 ## Verification
 
-`node --test tests/backend.test.mjs tests/answers.test.mjs tests/exchange.test.mjs`
+- Unit tests: `npm test` (`tests/backend.test.mjs`, `tests/answers.test.mjs`, `tests/exchange.test.mjs`, `tests/conditions.test.mjs`, `tests/background-v2.test.mjs`)
+- Browser E2E tests: `npm run test:browser` (`tests/dashboard-browser.mjs` — synthetic Chromium extension verification covering courses 456, 341 completed-review, and 214 fresh-initialization; requires `BDHV_PLAYWRIGHT_MODULE` and `BDHV_CHROMIUM_EXECUTABLE`)
 
-`tests/dashboard-browser.mjs` uses an isolated Chromium extension profile and entirely synthetic intercepted portal responses. Set `BDHV_PLAYWRIGHT_MODULE` and `BDHV_CHROMIUM_EXECUTABLE` to existing local installations before running it. Earlier runner/background browser tests target the retired one-button interface and are not validation for version 2.
-
-## Course prerequisites
-
-Scans are read-only and report structured portal requirements, including ordered lessons (`CSE_StudyInOrder`), named prerequisites (`CSE_CourseContentConditionalStudy`), opening dates, deadlines, and enrollment locks. Completion keeps parallel jobs for accessible lessons and rechecks dependent lessons only after another item is confirmed complete. It stops when no progress can be made. Either **Complete video** or **Complete quizz** now runs the entire selected course, automatically alternating video and quiz work as prerequisites unlock. Scans remain limited to their selected activity type. Unknown requirements are reported by code and never treated as permission to submit.
-
-Evidence: the public portal client `course-disable.1e40be5e.js` and `chunk-6a375be2.44381d61.js` map lesson-detail API `errors[].message/location` to the prerequisite page. The signed-in configuration of course 11 was not inspected. Validation uses synthetic API responses for the observed contracts; the extension will report additional live codes if encountered.
-
-Both Complete buttons share one course operation and the Stop control. Video and quiz pools run concurrently (up to four videos and three quizzes), with fresh course status between prerequisite waves. A completion label requires portal progress 100% and zero unfinished activities. Missing answers, failed quiz results, cycles, unknown activity types, permanent restrictions, and unconfirmed portal progress end the run with visible blockers. New answers can be imported and either Complete button used to resume; a failed submitted quiz is not repeatedly retried within one run.
+Version 2.0.4 fixes the progress payload for videos whose stored watch time is zero: sends full declared duration with 100% progress to both video progress and basic completion routes. A 344-second video with a 240-second minimum sends 344 seconds. Progress is confirmed only when a fresh lesson response contains both 100% and the requested stored time. Then normal completion is requested and verified; there is no separate forced course-completion request. Server-side elapsed-time limits may still reject the request. These payload changes are covered by synthetic tests; live acceptance remains unverified.

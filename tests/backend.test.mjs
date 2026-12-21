@@ -641,17 +641,17 @@ test('does not write completion for locked or suspended lessons', async () => {
   }
 });
 
-test('updates the video percentage while preserving server-recorded study time and verifies it', async () => {
+test('updates the video percentage with full declared duration and verifies stored time', async () => {
   const raw = syntheticLessonData(syntheticIds.video, { completeRatio: 12, time: 600, timeLearned: 90 });
   const { backend, calls } = makeBackend([
     jsonResponse(syntheticCourseData()), jsonResponse(raw), jsonResponse(raw),
-    jsonResponse(true), jsonResponse({ ...raw, completeRatio: 100 }),
+    jsonResponse(true), jsonResponse({ ...raw, completeRatio: 100, timeLearned: 600 }),
   ]);
   assert.deepEqual(await backend.setVideoProgress(syntheticIds.video), { progress: true });
   const write = calls.find(call => methodOf(call) === 'POST');
   assert.equal(write.url.pathname, '/api/learner/update-course-content-user');
   assert.deepEqual(JSON.parse(write.options.body), {
-    id: syntheticIds.video + 100_000, completeRatio: 100, allTimeLearned: 90,
+    id: syntheticIds.video + 100_000, completeRatio: 100, allTimeLearned: 600,
   });
 });
 
@@ -671,4 +671,160 @@ test('retries a failed quiz through the normal generate endpoint with checked at
   const post = calls.find(call=>methodOf(call)==='POST');
   assert.equal(post.url.pathname,'/api/learner/generate-data-user');
   assert.deepEqual(JSON.parse(post.options.body),{courseContentId:syntheticIds.quiz});
+});
+
+test('readQuizReview extracts completed questions and official answers via Xem ket qua endpoint', async () => {
+  const reviewData = {
+    reviewId: 3,
+    isCorrectAnswer: true,
+    isDisplayResult: true,
+    items: [
+      {
+        id: 88010,
+        isQuestionGroup: false,
+        listQuestions: [{
+          questionId: 88011,
+          questionTypeId: 1,
+          content: 'Question about AI & Ethics?',
+          isCorrect: false,
+          answers: [
+            { answerId: 88012, content: 'Rights & Privacy', answeredValue: null, answerValue: 1 },
+            { answerId: 88013, content: 'Ignore checks', answeredValue: 1, answerValue: 0 },
+          ],
+        }],
+      },
+      {
+        id: 88020,
+        isQuestionGroup: false,
+        listQuestions: [{
+          questionId: 88021,
+          questionTypeId: 4,
+          content: 'Is 0 < x < 1 valid?',
+          isCorrect: true,
+          answers: [{ answerId: 88022, content: '', answeredValue: 0, answerValue: 0 }],
+        }],
+      },
+    ],
+  };
+  const { backend, calls } = makeBackend([
+    jsonResponse(syntheticCourseData()),
+    jsonResponse(syntheticLessonData(syntheticIds.quiz, { isComplete: true, statusName: 'CourseService.LearnerCompleted', hasCondition: true })),
+    jsonResponse({ isComplete: true, isPass: true, isSuspended: false, reviewId: 3, userRetake: 1, numberOfRetake: 2 }),
+    jsonResponse(reviewData),
+  ]);
+  const review = await backend.readQuizReview(syntheticIds.quiz);
+  assert.equal(review.status, 'ok');
+  assert.equal(review.supported, true);
+  assert.equal(review.answersRevealed, true);
+  assert.equal(review.questions.length, 2);
+  assert.equal(review.questions[0].text, 'Question about AI & Ethics?');
+  assert.deepEqual(review.questions[0].verifiedAnswers, ['Rights & Privacy']);
+  assert.deepEqual(review.questions[1].verifiedAnswers, ['Sai']);
+  assert.equal(calls.at(-1).url.pathname, '/api/learner/get-list-course-content-test-question-result');
+  assert.equal(postCalls(calls).length, 0);
+});
+
+test('readQuizReview reports review-disabled and not-started states without mutating', async () => {
+  const { backend: disabledBackend, calls: disabledCalls } = makeBackend([
+    jsonResponse(syntheticCourseData()),
+    jsonResponse(syntheticLessonData(syntheticIds.quiz, { isComplete: true, statusName: 'CourseService.LearnerCompleted' })),
+    jsonResponse({ isComplete: true, isPass: true, isSuspended: false, reviewId: 1, userRetake: 1 }),
+  ]);
+  const disabled = await disabledBackend.readQuizReview(syntheticIds.quiz);
+  assert.equal(disabled.status, 'review-disabled');
+  assert.equal(postCalls(disabledCalls).length, 0);
+
+  const { backend: freshBackend } = makeBackend([
+    jsonResponse(syntheticCourseData()),
+    jsonResponse(syntheticLessonData(syntheticIds.quiz)),
+    jsonResponse(null, { status: 400, code: 400 }),
+  ]);
+  const fresh = await freshBackend.readQuizReview(syntheticIds.quiz);
+  assert.equal(fresh.status, 'not-started');
+});
+
+test('initializeQuiz generates data once for uninitialized quizzes and syncQuizCompletion marks passed quizzes complete', async () => {
+  const { backend: initBackend, calls: initCalls } = makeBackend([
+    jsonResponse(syntheticCourseData()),
+    jsonResponse(syntheticLessonData(syntheticIds.quiz)),
+    jsonResponse(null, { status: 400, code: 400 }),
+    jsonResponse(true),
+    jsonResponse(syntheticLessonData(syntheticIds.quiz)),
+    jsonResponse(syntheticQuizData({ isLearnerWork: false, startDate: null })),
+  ]);
+  const initialized = await initBackend.initializeQuiz(syntheticIds.quiz);
+  assert.equal(initialized.lessonId, syntheticIds.quiz);
+  assert.equal(postCalls(initCalls).length, 1);
+  assert.equal(postCalls(initCalls)[0].url.pathname, '/api/learner/generate-data-user');
+
+  const completedCourse = syntheticCourseData();
+  completedCourse.contents[0].listCourseContent[1].statusName = 'CourseService.LearnerCompleted';
+  const { backend: syncBackend, calls: syncCalls } = makeBackend([
+    jsonResponse(syntheticCourseData()),
+    jsonResponse(syntheticLessonData(syntheticIds.quiz)),
+    jsonResponse(syntheticLessonData(syntheticIds.quiz)),
+    jsonResponse({ isComplete: true, isPass: true, isSuspended: false }),
+    jsonResponse(true),
+    jsonResponse(completedCourse),
+  ]);
+  assert.deepEqual(await syncBackend.syncQuizCompletion(syntheticIds.quiz), { complete: true });
+  assert.equal(syncCalls.filter(c => methodOf(c) === 'PUT').length, 1);
+});
+
+test('handles HTTP 502 non-JSON as server error, nullable video ratio/time, and null listCourseContent folders', async () => {
+  const badGateway = { ok: false, status: 502, async json() { throw new SyntaxError('Unexpected token <'); } };
+  const { backend: gwBackend } = makeBackend([badGateway]);
+  await rejectsWithKind(gwBackend.readCourse(), 'server');
+
+  const rawNull = syntheticLessonData(syntheticIds.video, { completeRatio: null, time: 600, timeLearned: null });
+  const { backend: nullVideoBackend, calls: nullCalls } = makeBackend([
+    jsonResponse(syntheticCourseData()), jsonResponse(rawNull), jsonResponse(rawNull),
+    jsonResponse(true), jsonResponse({ ...rawNull, completeRatio: 100, timeLearned: 600 }),
+  ]);
+  assert.deepEqual(await nullVideoBackend.setVideoProgress(syntheticIds.video), { progress: true });
+  const write = nullCalls.find(c => methodOf(c) === 'POST');
+  assert.deepEqual(JSON.parse(write.options.body), { id: syntheticIds.video + 100_000, completeRatio: 100, allTimeLearned: 600 });
+
+  const folderCourse = syntheticCourseData();
+  folderCourse.contents.unshift({ listCourseContent: null, contentArchiveTypeId: 13, children: null });
+  const { backend: folderBackend } = makeBackend([jsonResponse(folderCourse)]);
+  assert.equal((await folderBackend.readCourse()).activities.length, 4);
+});
+
+test('completeBasicLesson uses set-complete-course-content-basic and BackendError preserves sanitized detail without leaking tokens', async () => {
+  const completedCourse = syntheticCourseData();
+  completedCourse.contents[0].listCourseContent[0].statusName = 'CourseService.LearnerCompleted';
+  const raw = syntheticLessonData(syntheticIds.video, { completeRatio: 100, time: 600, timeLearned: 120 });
+  const { backend, calls } = makeBackend([
+    jsonResponse(syntheticCourseData()),
+    jsonResponse(raw),
+    jsonResponse(raw),
+    jsonResponse(true),
+    jsonResponse(completedCourse),
+  ]);
+  assert.deepEqual(await backend.completeBasicLesson(syntheticIds.video), { complete: true });
+  const post = postCalls(calls)[0];
+  assert.equal(post.url.pathname, '/api/learner/set-complete-course-content-basic');
+  assert.deepEqual(JSON.parse(post.options.body), { CourseContentId: syntheticIds.video, allTimeLearned: 600, completeRatio: 100 });
+
+  const { backend: errBackend } = makeBackend([
+    new Response(JSON.stringify({ code: 400, message: 'CSE_TimeFinishLargeTime', data: null }), { status: 400 }),
+  ]);
+  await assert.rejects(errBackend.readCourse(), error =>
+    error.kind === 'server' && error.detail.includes('list-my-course HTTP 400') && error.detail.includes('CSE_TimeFinishLargeTime'));
+
+  const timeInvalidRaw = syntheticLessonData(syntheticIds.video, { completeRatio: 0, time: 344, timeLearned: 0, minuteOfLearn: 240 });
+  const { backend: participationBackend } = makeBackend([
+    jsonResponse(syntheticCourseData()),
+    jsonResponse(timeInvalidRaw),
+    jsonResponse(timeInvalidRaw),
+    new Response(JSON.stringify({
+      code: 400,
+      data: false,
+      message: 'USR_UpdateFailed',
+      errors: [{ location: 'TimeLearned', locationType: 'parameter', message: 'USR_ValueInvalid', params: [] }],
+    }), { status: 400 }),
+  ]);
+  await assert.rejects(participationBackend.setVideoProgress(syntheticIds.video), error =>
+    error.kind === 'participation' && error.detail.includes('TimeLearned:USR_ValueInvalid') && error.detail.includes('[s=344,t=0,d=344,m=240]'));
 });
