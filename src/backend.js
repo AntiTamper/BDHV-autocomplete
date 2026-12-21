@@ -19,11 +19,20 @@ const ERROR_TEXT = {
 };
 
 export class BackendError extends Error {
-  constructor(kind) {
+  constructor(kind, conditions = []) {
     super(ERROR_TEXT[kind] ?? ERROR_TEXT.server);
     this.name = "BackendError";
     this.kind = kind;
+    this.conditions = normalizeConditions(conditions);
   }
+}
+
+export function normalizeConditions(errors) {
+  return (Array.isArray(errors) ? errors : []).slice(0, 100).map(error => ({
+    code: error?.message ?? error?.error ?? error?.code,
+    lessonId: Number(error?.location ?? error?.courseContentId),
+  })).filter(error => typeof error.code === "string" && /^C(?:SE|RS)_[A-Za-z0-9_]{1,80}$/u.test(error.code))
+    .map(error => ({ code: error.code, lessonId: Number.isSafeInteger(error.lessonId) && error.lessonId > 0 ? error.lessonId : null }));
 }
 
 function positiveId(value) {
@@ -90,7 +99,8 @@ function normalizeLesson(data, id) {
     enrollmentId: positiveId(data.id),
     type: data.contentArchiveTypeId === 4 ? "video" : data.contentArchiveTypeId === 10 ? "quiz" : "other",
     complete: data.statusName === COMPLETE,
-    blocked: data.isLock === true || data.isSuspended === true || !ELIGIBLE.has(data.statusName) && data.statusName !== COMPLETE,
+    blocked: data.hasCondition === true || data.isLock === true || data.isSuspended === true || !ELIGIBLE.has(data.statusName) && data.statusName !== COMPLETE,
+    conditions: normalizeConditions(data.conditions),
     speedAllowed: data.isSpeed === true,
     seekingAllowed: data.isRewind === true,
     learnedSeconds: data.timeLearned,
@@ -180,9 +190,11 @@ export function createBackend({ courseId = COURSE_ID, fetchImpl = fetch, storage
         redirect: "error", cache: "no-store", headers: { Accept: "application/json", Authorization: `Bearer ${auth}`,
           ...(body ? { "Content-Type": "application/json" } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}) });
       if ([401, 403].includes(response.status)) throw new BackendError("authentication");
-      if (!response.ok) throw new BackendError("server");
       let result;
       try { result = await response.json(); } catch { throw new BackendError("schema"); }
+      const conditions = normalizeConditions(result?.errors);
+      if (conditions.length) throw new BackendError("condition", result.errors);
+      if (!response.ok) throw new BackendError("server");
       if (!record(result) || typeof result.code !== "number") throw new BackendError("schema");
       if ([401, 403].includes(result.code)) throw new BackendError("authentication");
       if (result.code !== 200) throw new BackendError("server");
@@ -214,6 +226,7 @@ export function createBackend({ courseId = COURSE_ID, fetchImpl = fetch, storage
   async function readQuiz(id, signal) {
     const lesson = await readLesson(id, signal);
     if (lesson.type !== "quiz") throw new BackendError("unsupported");
+    if (lesson.blocked) throw new BackendError("locked", lesson.conditions.map(c => ({ message: c.code, location: c.lessonId })));
     const data = await request("learner/get-list-course-content-test-question", { CourseContentId: lesson.id }, { signal });
     return normalizeQuiz(data, lesson);
   }

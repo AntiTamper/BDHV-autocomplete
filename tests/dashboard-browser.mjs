@@ -12,6 +12,8 @@ try {
   const ratio = new Set();
   let active = 0, peak = 0;
   const writes = [];
+  let sequential = false;
+  let deadline = false;
   const quizIds = [21, 22, 23];
   const videos = [11, 12, 13, 14];
   const ids = [...videos, ...quizIds];
@@ -24,6 +26,11 @@ try {
     const path = url.pathname.toLowerCase();
     const body = request.postDataJSON();
     const id = Number(url.searchParams.get('courseContentId') ?? url.searchParams.get('CourseContentId'));
+    if (path.endsWith('/get-course-content-detail') && sequential && videos.includes(id)) {
+      const previous = videos[videos.indexOf(id) - 1];
+      const code = deadline && id === 14 ? 'CSE_CourseContentEndDateRequire' : previous && !completed.has(previous) ? 'CSE_StudyInOrder' : null;
+      if (code) return route.fulfill({ status: 400, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': origin }, body: JSON.stringify({ code: 400, data: null, errors: [{ message: code, location: previous }] }) });
+    }
     active++; peak = Math.max(peak, active);
     await new Promise(resolve => setTimeout(resolve, 15));
     let data;
@@ -76,6 +83,22 @@ try {
   assert.equal(completed.size, 7);
   assert.equal(writes.filter(x => x.path.endsWith('/set-answer-question')).length, 3);
   assert.deepEqual(errors, []);
+  sequential = true; completed.clear(); ratio.clear();
+  const beforeScanWrites = writes.length;
+  await command({ action: 'scan-video' });
+  const scanState = await waitDone();
+  assert.equal(writes.length, beforeScanWrites, 'Scan must be read-only');
+  assert.equal(scanState.rows.filter(x => x.status.startsWith('Blocked')).length, 3);
+  await command({ action: 'complete-video' });
+  const orderedState = await waitDone();
+  assert.equal(completed.size, 4, JSON.stringify(orderedState));
+  assert.equal(orderedState.rows.filter(x => x.status === '100% · Complete').length, 4);
+  deadline = true; completed.clear(); ratio.clear();
+  await command({ action: 'complete-video' });
+  const deadlineState = await waitDone();
+  assert.equal(completed.size, 3, JSON.stringify(deadlineState));
+  assert.ok(deadlineState.rows.some(x => x.status.startsWith('Deadline passed')));
+  assert.match(deadlineState.status, /1 blocked/);
   const popup = await context.newPage(); await popup.setViewportSize({ width: 410, height: 900 });
   await popup.goto(`${worker.url().split('/background.js')[0]}/popup.html`);
   await popup.waitForTimeout(300);
@@ -84,6 +107,6 @@ try {
   await worker.evaluate(() => chrome.storage.local.set({ dashboardTheme: 'dark' }));
   await popup.waitForTimeout(100);
   await popup.screenshot({ path: 'output/playwright/popup-dark.png' });
-  console.log('PASS: two detected courses; selected-course requests; four parallel videos; three parallel quizzes; JSON round trip; wrong-course import rejected; seven verified completions; no page errors.');
+  console.log('PASS: two detected courses; selected-course requests; four parallel videos; three parallel quizzes; JSON round trip; wrong-course import rejected; seven verified completions; sequential unlock passes; read-only locked scan; permanent deadline lock; no page errors.');
 } finally { await context.close(); }
 

@@ -1,7 +1,10 @@
 {
   "name": "bdhv-autocomplete",
   "private": true,
-  "version": "2.0.0",
+  "version": "2.0.1",
   "type": "module",
-  "scripts": { "test": "node --test tests/backend.test.mjs tests/answers.test.mjs tests/exchange.test.mjs", "test:browser": "node tests/dashboard-browser.mjs" }
+  "scripts": {
+    "test": "node --test tests/backend.test.mjs tests/answers.test.mjs tests/exchange.test.mjs tests/conditions.test.mjs",
+    "test:browser": "node tests/dashboard-browser.mjs"
+  }
 }

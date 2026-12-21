@@ -116,6 +116,7 @@ test('reads lesson and quiz data only through the allowlisted GET routes with be
     type: 'video',
     complete: false,
     blocked: false,
+    conditions: [],
     speedAllowed: true,
     seekingAllowed: false,
     learnedSeconds: 90,

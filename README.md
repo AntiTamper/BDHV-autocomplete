@@ -1,6 +1,6 @@
 # BDHV Course Assistant
 
-Chrome MV3 extension for bacninhedu.cls.vn. Version 2 adds the same plain light/dark dashboard in the extension popup and an injected **Course tools** panel.
+Chrome MV3 extension for bacninhedu.cls.vn. Version 2.0.1 adds the same plain light/dark dashboard in the extension popup and an injected **Course tools** panel.
 
 ## Use
 
@@ -28,3 +28,9 @@ The extension uses the signed-in portal session in memory. Exported files contai
 `node --test tests/backend.test.mjs tests/answers.test.mjs tests/exchange.test.mjs`
 
 `tests/dashboard-browser.mjs` uses an isolated Chromium extension profile and entirely synthetic intercepted portal responses. Set `BDHV_PLAYWRIGHT_MODULE` and `BDHV_CHROMIUM_EXECUTABLE` to existing local installations before running it. Earlier runner/background browser tests target the retired one-button interface and are not validation for version 2.
+
+## Course prerequisites
+
+Scans are read-only and report structured portal requirements, including ordered lessons (`CSE_StudyInOrder`), named prerequisites (`CSE_CourseContentConditionalStudy`), opening dates, deadlines, and enrollment locks. Completion keeps parallel jobs for accessible lessons and rechecks dependent lessons only after another item is confirmed complete. It stops when no progress can be made. A quiz prerequisite can require **Complete quizz** before **Complete video** can proceed, and vice versa. Unknown requirements are reported by code and never treated as permission to submit.
+
+Evidence: the public portal client `course-disable.1e40be5e.js` and `chunk-6a375be2.44381d61.js` map lesson-detail API `errors[].message/location` to the prerequisite page. The signed-in configuration of course 11 was not inspected. Validation uses synthetic API responses for the observed contracts; the extension will report additional live codes if encountered.

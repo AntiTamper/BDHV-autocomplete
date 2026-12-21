@@ -1,6 +1,7 @@
 import { createBackend, BackendError } from "./backend.js";
 import { validateFile, matchAnswers, entriesOf, parallel } from "./exchange.js";
 import { mountUI } from "./ui.js";
+import { describeBlock } from "./conditions.js";
 
 export function startDashboard() {
   const courses = new Map();
@@ -78,20 +79,32 @@ export function startDashboard() {
       const rows = activities.map(x => ({ id: x.id, title: x.title, status: "Waiting" }));
       let done = 0;
       let failed = 0;
+      const checked = new Set();
+      const confirmed = new Set();
+      const waiting = new Map();
+      let pending = activities;
+      let pass = 0;
+      let outcomes = [];
       update({ rows, status: `${activities.length} ${quizAction ? "quizzes" : "videos"} found.` });
-      const outcomes = await parallel(activities, quizAction ? 3 : 4, async (activity, index) => {
+      do {
+      const before = confirmed.size;
+      outcomes = await parallel(pending, quizAction ? 3 : 4, async activity => {
+        waiting.delete(activity.id);
+        const index = activities.findIndex(item => item.id === activity.id);
         const api = apiFor(id);
         const mark = status => { rows[index].status = status; update({ rows: [...rows], status: `${done}/${activities.length} checked · ${((performance.now() - started) / 1000).toFixed(1)}s` }); };
         mark("Reading");
         try {
           if (!quizAction) {
             const lesson = await api.readLesson(activity.id, signal);
+            if (lesson.blocked) throw new BackendError("locked", lesson.conditions.map(c => ({ message: c.code, location: c.lessonId })));
             if (action === "complete-video") {
               mark("Sending progress");
               const progress = await api.setVideoProgress(activity.id, signal);
               if (!progress.progress) throw new Error("100% progress was not confirmed.");
               const result = await api.completeLesson(activity.id, signal);
               if (!result.complete) throw new Error("Completion was not confirmed.");
+              confirmed.add(activity.id);
               mark("100% · Complete");
             } else mark(lesson.complete ? "Complete" : lesson.blocked ? "Locked" : "Pending");
           } else {
@@ -123,20 +136,36 @@ export function startDashboard() {
             mark("Submitting");
             const result = await api.submitQuiz(activity.id, quiz.questions.map((q, i) => ({ key: q.key, answers: matches[i] })), signal, { id: quiz.id, startedAt: quiz.startedAt });
             if (!result.complete) throw new Error("Submission result not confirmed. Check the portal before retrying.");
+            if (result.passed) confirmed.add(activity.id);
             mark(result.passed ? "Passed" : "Not passed · review answers");
           }
         } catch (error) {
+          const blocked = describeBlock(error, activity, course);
+          if (blocked && !signal.aborted) {
+            mark(blocked.text);
+            if (blocked.retryable && action.startsWith("complete-")) waiting.set(activity.id, { activity, dependencies: blocked.dependencyIds });
+            return;
+          }
           failed++;
           mark(signal.aborted ? "Stopped · verify portal" : error instanceof BackendError ? `Portal error: ${error.kind}` : error.message);
-        } finally { done++; }
+        } finally { checked.add(activity.id); done = checked.size; }
       }, signal);
+      pending = [];
+      if (confirmed.size > before && waiting.size && !signal.aborted) {
+        const latest = await apiFor(id).readCourse(signal);
+        course.activities = latest.activities;
+        pending = [...waiting.values()].filter(item => item.dependencies.every(dependency => latest.activities.some(a => a.id === dependency && a.complete))).map(item => item.activity);
+        update({ percent: latest.percent, status: "Prerequisites changed · rechecking dependent lessons" });
+      }
+      } while (pending.length && !signal.aborted && ++pass < activities.length);
       if (quizAction) {
         records.sort((a, b) => a.lessonId - b.lessonId);
         scans.set(id, { version: 2, courseId: id, title: course.title, quizzes: records });
         await chrome.storage.local.set({ [`quiz.scan.${id}`]: scans.get(id) });
       }
       if (!signal.aborted) update({ percent: (await apiFor(id).readCourse(signal)).percent });
-      update({ status: `${signal.aborted ? "Stopped" : "Finished"}: ${done}/${activities.length} checked, ${failed} errors · ${((performance.now() - started) / 1000).toFixed(1)}s.${answers ? ` ${answers.source}` : ""}` });
+      const blockedCount = rows.filter(row => /^(Blocked|Not open|Deadline|Enrollment|Locked|Portal requirement)/u.test(row.status)).length;
+      update({ status: `${signal.aborted ? "Stopped" : "Finished"}: ${done}/${activities.length} checked, ${blockedCount} blocked, ${failed} errors · ${((performance.now() - started) / 1000).toFixed(1)}s.${answers ? ` ${answers.source}` : ""}` });
       return outcomes.length;
     } finally {
       controller = null;
