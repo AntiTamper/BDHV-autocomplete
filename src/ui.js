@@ -18,6 +18,7 @@ export function mountUI(root, command, { injected = false } = {}) {
       <div class="section-title"><h2>Quizzes</h2><span>3 at a time</span></div>
       <div class="actions"><button data-action="scan-quiz">Scan quizz</button><button class="primary" data-action="complete-quiz">Complete quizz</button></div>
       <div class="actions"><button class="import">Import quizz</button><button class="export">Export quizz</button></div>
+      <p class="hint">Either Complete button continues through videos and quizzes as prerequisites unlock. Stops when complete or blocked.</p>
       <details><summary>AI prompt & answer source</summary><p class="hint">Export JSON, give it to an AI with this prompt, then import the returned JSON. Answers match by question and choices.</p><textarea class="prompt" readonly aria-label="AI prompt"></textarea><button class="copy">Copy prompt</button><label class="field">GitHub answer repository<input class="repository" aria-label="GitHub answer repository" placeholder="owner/repository" maxlength="200"></label><button class="save-repository">Save repository</button><p class="hint">Existing answers may need review. Imported answers override matching shared answers. Importing never submits a quiz.</p></details>
       <div class="status-area"><p class="status" role="status" aria-live="polite">Open the signed-in portal tab.</p><button class="stop" hidden>Stop</button></div>
       <ol class="results" aria-label="Activity results"></ol>

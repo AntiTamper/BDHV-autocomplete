@@ -14,6 +14,8 @@ try {
   const writes = [];
   let sequential = false;
   let deadline = false;
+  let alternating = false;
+  const chain = [11, 21, 12, 22, 13, 23, 14];
   const quizIds = [21, 22, 23];
   const videos = [11, 12, 13, 14];
   const ids = [...videos, ...quizIds];
@@ -26,8 +28,9 @@ try {
     const path = url.pathname.toLowerCase();
     const body = request.postDataJSON();
     const id = Number(url.searchParams.get('courseContentId') ?? url.searchParams.get('CourseContentId'));
-    if (path.endsWith('/get-course-content-detail') && sequential && videos.includes(id)) {
-      const previous = videos[videos.indexOf(id) - 1];
+    if (path.endsWith('/get-course-content-detail') && (alternating || sequential && videos.includes(id))) {
+      const order = alternating ? chain : videos;
+      const previous = order[order.indexOf(id) - 1];
       const code = deadline && id === 14 ? 'CSE_CourseContentEndDateRequire' : previous && !completed.has(previous) ? 'CSE_StudyInOrder' : null;
       if (code) return route.fulfill({ status: 400, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': origin }, body: JSON.stringify({ code: 400, data: null, errors: [{ message: code, location: previous }] }) });
     }
@@ -68,7 +71,7 @@ try {
   const videoState = await waitDone();
   assert.equal(completed.size, 4, videoState.status);
   assert.equal(videoState.rows.filter(x => x.status === '100% · Complete').length, 4);
-  assert.ok(peak >= 3 && peak <= 4, `Concurrent requests: ${peak}`);
+  assert.ok(peak >= 3 && peak <= 7, `Concurrent requests: ${peak}`);
   await command({ action: 'scan-quiz' });
   await waitDone();
   const exported = (await command({ action: 'export' })).file;
@@ -91,14 +94,32 @@ try {
   assert.equal(scanState.rows.filter(x => x.status.startsWith('Blocked')).length, 3);
   await command({ action: 'complete-video' });
   const orderedState = await waitDone();
-  assert.equal(completed.size, 4, JSON.stringify(orderedState));
+  assert.equal(completed.size, 7, JSON.stringify(orderedState));
   assert.equal(orderedState.rows.filter(x => x.status === '100% · Complete').length, 4);
   deadline = true; completed.clear(); ratio.clear();
   await command({ action: 'complete-video' });
   const deadlineState = await waitDone();
-  assert.equal(completed.size, 3, JSON.stringify(deadlineState));
+  assert.equal(completed.size, 6, JSON.stringify(deadlineState));
   assert.ok(deadlineState.rows.some(x => x.status.startsWith('Deadline passed')));
   assert.match(deadlineState.status, /1 blocked/);
+  sequential = false; deadline = false; alternating = true; completed.clear(); ratio.clear();
+  const chainWrites = writes.length;
+  await command({ action: 'complete-video' });
+  const alternatingState = await waitDone();
+  assert.equal(completed.size, 7, JSON.stringify(alternatingState));
+  assert.match(alternatingState.status, /^Course complete/);
+  const acceptedOrder = writes.slice(chainWrites).filter(x => x.path.endsWith('/update-status-complete') || x.path.endsWith('/set-answer-question')).map(x => x.body.courseContentId ?? x.body.id - 1000);
+  assert.deepEqual(acceptedOrder, chain, 'Video and quiz dependencies must alternate in server-confirmed order');
+  completed.clear(); ratio.clear();
+  for (const quiz of exported.quizzes) for (const q of quiz.questions) q.answers = [];
+  await command({ action: 'import', file: exported });
+  const stoppedWrites = writes.length;
+  await command({ action: 'complete-quiz' });
+  const missingState = await waitDone();
+  assert.equal(completed.size, 1, JSON.stringify(missingState));
+  assert.ok(missingState.rows.some(x => x.status.startsWith('Needs answers')));
+  assert.match(missingState.status, /^Stopped/);
+  assert.equal(writes.slice(stoppedWrites).filter(x => x.path.endsWith('/set-answer-question')).length, 0);
   const popup = await context.newPage(); await popup.setViewportSize({ width: 410, height: 900 });
   await popup.goto(`${worker.url().split('/background.js')[0]}/popup.html`);
   await popup.waitForTimeout(300);
@@ -107,6 +128,6 @@ try {
   await worker.evaluate(() => chrome.storage.local.set({ dashboardTheme: 'dark' }));
   await popup.waitForTimeout(100);
   await popup.screenshot({ path: 'output/playwright/popup-dark.png' });
-  console.log('PASS: two detected courses; selected-course requests; four parallel videos; three parallel quizzes; JSON round trip; wrong-course import rejected; seven verified completions; sequential unlock passes; read-only locked scan; permanent deadline lock; no page errors.');
+  console.log('PASS: two detected courses; selected-course requests; four parallel videos; three parallel quizzes; JSON round trip; wrong-course import rejected; seven verified completions; sequential unlock passes; read-only locked scan; permanent deadline lock; video/quiz alternating chain; missing-answer stop; no page errors.');
 } finally { await context.close(); }
 
