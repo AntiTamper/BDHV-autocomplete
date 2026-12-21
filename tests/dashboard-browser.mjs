@@ -25,6 +25,7 @@ try {
   let sequential = false;
   let deadline = false;
   let alternating = false;
+  let rejectVideoProgress = false;
   const chain = [11, 21, 12, 22, 13, 23, 14];
   const quizIds = [21, 22, 23];
   const videos = [11, 12, 13, 14];
@@ -94,6 +95,12 @@ try {
       }
     }
 
+    if (rejectVideoProgress && path.endsWith('/update-course-content-user')) {
+      writes.push({ path, body });
+      assert.equal(body.completeRatio, 100);
+      assert.equal(body.allTimeLearned, 120);
+      return route.fulfill({ status: 400, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': origin }, body: JSON.stringify({ code: 400, data: false, errors: [{ location: 'TimeLearned', message: 'USR_ValueInvalid' }] }) });
+    }
     active++;
     peak = Math.max(peak, active);
     await new Promise(resolve => setTimeout(resolve, 12));
@@ -387,6 +394,20 @@ try {
   assert.match(missingState.status, /^Stopped/);
   assert.equal(writes.slice(stoppedWrites).filter(x => x.path.endsWith('/set-answer-question')).length, 0);
 
+  // A rejected automatic progress request must stop immediately, with no playback polling.
+  rejectVideoProgress = true;
+  completed.clear(); ratio.clear();
+  const beforeRejectedWrites = writes.length;
+  await command({ action: 'complete-video', inOrder: true });
+  const rejectedState = await waitDone();
+  assert.match(rejectedState.status, /^Stopped/);
+  assert.ok(rejectedState.rows.some(row => row.status.includes('TimeLearned:USR_ValueInvalid')), JSON.stringify(rejectedState));
+  assert.ok(rejectedState.rows.every(row => !/Watching|keep this video playing/.test(row.status)));
+  const rejectedWrites = writes.slice(beforeRejectedWrites);
+  assert.equal(rejectedWrites.filter(x => x.path.endsWith('/update-course-content-user')).length, 1);
+  assert.equal(rejectedWrites.filter(x => x.path.endsWith('/update-status-complete')).length, 0);
+  rejectVideoProgress = false;
+
   // 3. Course 341 simulation: Completed quiz question detection via Xem ket qua + completed-export confirmation!
   await command({ action: 'select', courseId: 341 });
   const before341ScanWrites = writes.length;
@@ -556,7 +577,7 @@ try {
   assert.deepEqual(confirmResult.lastCmd, { action: 'complete-video', inOrder: true });
 
   assert.deepEqual(errors, []);
-  console.log('PASS: all 3 courses (456, 341 completed-review, 214 fresh-init); adaptive + explicit in-order sequential completion; completed quiz detection via Xem ket qua; completed-export confirmation banner; transient notice persistence; remote-over-bundled precedence; already-complete video skip; uninitialized quiz init; 0-retake handling; dark/light UI; no page errors.');
+  console.log('PASS: all 3 courses (456, 341 completed-review, 214 fresh-init); adaptive + explicit in-order sequential completion; completed quiz detection via Xem ket qua; completed-export confirmation banner; transient notice persistence; remote-over-bundled precedence; already-complete video skip; uninitialized quiz init; 0-retake handling; dark/light UI; direct autosend rejects without playback polling; no page errors.');
 } finally {
   await context.close();
 }

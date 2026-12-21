@@ -16,17 +16,6 @@ const COURSE_LINK_SELECTOR = 'a[href*="/detail-course/"], a[href*="/course/detai
 const COURSE_URL_PATTERN = /^\/(?:(?:edu\/)?students\/detail-course|(?:edu\/)?course\/detail)\/([1-9]\d*)\/?$/u;
 const BLOCKER_STATUS = /^(Blocked|Not open|Not started|Deadline|Enrollment|Locked|Portal requirement|Needs|Not passed|Failed|Unsupported)/u;
 
-const WATCH_POLL_MS = 10_000;
-
-function sleep(ms, signal) {
-  return new Promise((resolve, reject) => {
-    if (signal?.aborted) { reject(new DOMException("Cancelled", "AbortError")); return; }
-    const timer = setTimeout(() => { signal?.removeEventListener("abort", onAbort); resolve(); }, ms);
-    const onAbort = () => { clearTimeout(timer); reject(new DOMException("Cancelled", "AbortError")); };
-    signal?.addEventListener("abort", onAbort, { once: true });
-  });
-}
-
 function formatDuration(seconds) {
   const total = Math.max(0, Math.ceil(seconds));
   const mins = Math.floor(total / 60);
@@ -250,53 +239,8 @@ export function startDashboard() {
             if (lesson.blocked) throw new BackendError("locked", lesson.conditions.map(c => ({ message: c.code, location: c.lessonId })));
             if (completing) {
               if (lesson.complete) { finish("Already complete"); return; }
-              const remainingWatch = Number.isFinite(lesson.requiredSeconds) && lesson.requiredSeconds > 0 && Number.isFinite(lesson.learnedSeconds) && lesson.learnedSeconds < lesson.requiredSeconds
-                ? Math.ceil(lesson.requiredSeconds - lesson.learnedSeconds)
-                : 0;
-              mark("Sending 100% progress");
-              let progress;
-              try {
-                progress = await api.setVideoProgress(activity.id, signal);
-              } catch (error) {
-                if (!(error instanceof BackendError && error.kind === "participation")) throw error;
-                if (!sequentialMode || !(lesson.requiredSeconds > 0)) {
-                  finish(remainingWatch > 0
-                    ? `Needs ${formatDuration(remainingWatch)} watch time · play video on portal first`
-                    : "Needs portal watch time · play video on portal first");
-                  return;
-                }
-                // Watch-and-advance: wait for the portal's own recorded watch time; send nothing the server has not recorded.
-                const required = lesson.requiredSeconds;
-                const deadline = performance.now() + (required * 2 + 300) * 1000;
-                let learned = Number.isFinite(lesson.learnedSeconds) ? lesson.learnedSeconds : 0;
-                let lastGain = performance.now();
-                let reached = false;
-                while (performance.now() < deadline) {
-                  mark(`Watching ${formatDuration(learned)} / ${formatDuration(required)} · keep this video playing on the portal`);
-                  await sleep(WATCH_POLL_MS, signal);
-                  const current = await api.readLesson(activity.id, signal);
-                  if (current.complete) { confirmed.add(activity.id); finish("100% · Complete"); return; }
-                  const now = Number.isFinite(current.learnedSeconds) ? current.learnedSeconds : learned;
-                  if (now > learned) lastGain = performance.now();
-                  learned = now;
-                  if (learned >= required) { reached = true; break; }
-                  if (performance.now() - lastGain > 180_000) break;
-                }
-                if (!reached) {
-                  finish(`Needs ${formatDuration(Math.max(0, required - learned))} watch time · open and play this video on the portal, then run again`);
-                  return;
-                }
-                mark("Watch time reached · sending 100% progress");
-                try {
-                  progress = await api.setVideoProgress(activity.id, signal);
-                } catch (retryError) {
-                  if (retryError instanceof BackendError && retryError.kind === "participation") {
-                    finish("Needs portal watch time · play video on portal first");
-                    return;
-                  }
-                  throw retryError;
-                }
-              }
+              mark("Auto-sending full duration and 100% progress");
+              const progress = await api.setVideoProgress(activity.id, signal);
               if (!progress.progress) throw new Error(progress.rejected ? "Portal rejected video progress." : "100% progress was not confirmed.");
               mark("Confirming completion");
               let result = null;
@@ -318,12 +262,6 @@ export function startDashboard() {
                 }
               }
               if (!result?.complete) {
-                if (remainingWatch > 0 || (primaryError instanceof BackendError && primaryError.kind === "participation")) {
-                  finish(remainingWatch > 0
-                    ? `Needs ${formatDuration(remainingWatch)} watch time · play video on portal first`
-                    : "Needs portal watch time · play video on portal first");
-                  return;
-                }
                 if (primaryError) throw primaryError;
                 throw new Error(result?.rejected ? "Portal rejected completion (requirements not met)." : "Completion was not confirmed.");
               }
