@@ -1,0 +1,987 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "question": "Đâu là một trong những lợi ích của AI đối với việc hỗ trợ và giảm tải cho giáo viên?",
+      "options": [
+        "Thay thế hoàn toàn giáo viên trong việc giảng dạy",
+        "Hỗ trợ chấm bài trắc nghiệm và ghi sổ điểm nhanh",
+        "Tự động phê bình học sinh thay cho giáo viên",
+        "Loại bỏ hoàn toàn các công việc hành chính của nhà trường"
+      ],
+      "answers": [
+        "Hỗ trợ chấm bài trắc nghiệm và ghi sổ điểm nhanh"
+      ]
+    },
+    {
+      "question": "\"Nguy cơ thiên lệch từ dữ liệu huấn luyện (Bias)\" thuộc nhóm thách thức nào khi ứng dụng AI?",
+      "options": [
+        "Sự lệ thuộc và Suy giảm tư duy",
+        "Quản trị hiệu quả và Tính bao trùm",
+        "Đạo đức, Thiên vị và Quyền riêng tư",
+        "Cá nhân hóa và Tăng hứng thú học tập"
+      ],
+      "answers": [
+        "Đạo đức, Thiên vị và Quyền riêng tư"
+      ]
+    },
+    {
+      "question": "Hệ quả tiêu cực nào có thể xảy ra đối với não bộ học sinh khi quá \"ỷ lại\" vào các câu trả lời có sẵn của AI?",
+      "options": [
+        "Não bộ ít được rèn luyện phân tích sâu",
+        "Tăng cường khả năng kết nối thông tin tự thân",
+        "Phát triển năng lực tư duy phản biện vượt trội",
+        "Cải thiện trí nhớ dài hạn của học sinh"
+      ],
+      "answers": [
+        "Não bộ ít được rèn luyện phân tích sâu"
+      ]
+    },
+    {
+      "question": "Trong kỷ nguyên AI, tâm thế của giáo viên được định hướng thay đổi như thế nào?",
+      "options": [
+        "Chỉ tập trung vào việc quản lý thiết bị công nghệ",
+        "Chuyển từ cố vấn sang truyền đạt kiến thức một chiều",
+        "Ngừng thiết kế các trải nghiệm học tập thực tế",
+        "Chuyển từ truyền đạt sang cố vấn, định hướng"
+      ],
+      "answers": [
+        "Chuyển từ truyền đạt sang cố vấn, định hướng"
+      ]
+    },
+    {
+      "question": "Trong ví dụ phân tích bài 1 Lịch sử, việc cho HS thảo luận về “thiên vị dữ liệu” nhằm mục tiêu gì?",
+      "options": [
+        "Để loại bỏ hoàn toàn việc sử dụng AI trong lớp học.",
+        "Để HS nhận diện rủi ro đạo đức của AI ảnh hưởng đến nhận thức lịch sử.",
+        "Để chứng minh AI luôn đúng hơn con người.",
+        "Để dạy HS cách lập trình thuật toán chống thiên vị."
+      ],
+      "answers": [
+        "Để HS nhận diện rủi ro đạo đức của AI ảnh hưởng đến nhận thức lịch sử."
+      ]
+    },
+    {
+      "question": "Tiêu chí “Trọng tâm tích hợp” yêu cầu điều gì?",
+      "options": [
+        "Giáo viên phải giải thích chi tiết về thuật toán Machine Learning.",
+        "AI phải hỗ trợ đúng mục tiêu môn học và đảm bảo tính chính xác của tri thức môn đó.",
+        "AI phải chiếm ít nhất 50% thời lượng bài học.",
+        "Học sinh phải tự lập trình được một ứng dụng AI."
+      ],
+      "answers": [
+        "AI phải hỗ trợ đúng mục tiêu môn học và đảm bảo tính chính xác của tri thức môn đó."
+      ]
+    },
+    {
+      "question": "Tình huống nào bị coi là KHÔNG phù hợp về mức độ nhận thức khi tích hợp AI?",
+      "options": [
+        "HS đối chiếu tóm tắt của AI với SGK để thấy sự khác biệt.",
+        "HS chỉ hỏi AI định nghĩa rồi chép lại mà không phản biện.",
+        "HS dùng AI để tìm kiếm nguồn sử liệu bổ sung.",
+        "HS thảo luận về sự thiếu khách quan của AI."
+      ],
+      "answers": [
+        "HS chỉ hỏi AI định nghĩa rồi chép lại mà không phản biện."
+      ]
+    },
+    {
+      "question": "Để đảm bảo “Tính khả thi”, giáo viên nên chọn công cụ AI nào?",
+      "options": [
+        "Các phần mềm chuyên sâu đòi hỏi máy tính cấu hình cực cao.",
+        "Các ứng dụng có thu phí đắt đỏ.",
+        "Các chatbot phổ biến và dễ tiếp cận như ChatGPT, Gemini qua điện thoại/PC.",
+        "Các mô hình ngôn ngữ lớn tự xây dựng."
+      ],
+      "answers": [
+        "Các chatbot phổ biến và dễ tiếp cận như ChatGPT, Gemini qua điện thoại/PC."
+      ]
+    },
+    {
+      "question": "Ý nghĩa của tiêu chí “Hiệu quả giáo dục và trách nhiệm” là gì?",
+      "options": [
+        "Để học sinh dùng AI làm bài tập hộ nhanh hơn.",
+        "Để giảm bớt vai trò kiểm soát của giáo viên.",
+        "Đào tạo công dân số có trách nhiệm, nhân văn và biết kiểm chứng thông tin.",
+        "Để nhà trường đạt thành tích về chuyển đổi số."
+      ],
+      "answers": [
+        "Đào tạo công dân số có trách nhiệm, nhân văn và biết kiểm chứng thông tin."
+      ]
+    },
+    {
+      "question": "Kế hoạch bài dạy tích hợp AI cần được trình bày theo mẫu nào?",
+      "options": [
+        "Theo Phụ lục IV của Công văn 5512/BGDĐT-GDTrH.",
+        "Theo mẫu báo cáo khoa học.",
+        "Theo mẫu của các công ty công nghệ.",
+        "Theo mẫu tự do của giáo viên."
+      ],
+      "answers": [
+        "Theo Phụ lục IV của Công văn 5512/BGDĐT-GDTrH."
+      ]
+    },
+    {
+      "question": "Bước đầu tiên trong thiết kế Kế hoạch bài dạy (KHBD) tích hợp AI là gì?",
+      "options": [
+        "Tạo tài khoản ChatGPT cho học sinh.",
+        "Chọn công cụ AI để sử dụng.",
+        "Xác định mục tiêu bài học môn chính (đảm bảo năng lực, phẩm chất).",
+        "Viết kịch bản cho video Deepfake."
+      ],
+      "answers": [
+        "Xác định mục tiêu bài học môn chính (đảm bảo năng lực, phẩm chất)."
+      ]
+    },
+    {
+      "question": "Một KHBD tích hợp theo Prompt này phải bao gồm những hoạt động nào ở mỗi tiết?",
+      "options": [
+        "Xem phim lịch sử và Viết cảm nhận.",
+        "Kiểm tra miệng và Giảng bài mới.",
+        "Chỉ có hoạt động thực hành với máy tính.",
+        "Khởi động, Khám phá/Thảo luận, Luyện tập, Vận dụng."
+      ],
+      "answers": [
+        "Khởi động, Khám phá/Thảo luận, Luyện tập, Vận dụng."
+      ]
+    },
+    {
+      "question": "Hoạt động “Đối chiếu AI và Sử liệu” yêu cầu học sinh làm gì đầu tiên?",
+      "options": [
+        "Viết một bài tiểu luận về Thôi Trữ.",
+        "Đọc toàn bộ SGK.",
+        "Vẽ sơ đồ tư duy về AI.",
+        "Yêu cầu AI (như ChatGPT) tóm tắt một sự kiện lịch sử cụ thể."
+      ],
+      "answers": [
+        "Yêu cầu AI (như ChatGPT) tóm tắt một sự kiện lịch sử cụ thể."
+      ]
+    },
+    {
+      "question": "Theo yêu cầu của Prompt trong slide, nội dung bài học tích hợp cần được chia thành mấy tiết?",
+      "options": [
+        "2 tiết rời nhau (mỗi tiết 45 phút).",
+        "Tùy chọn theo ý giáo viên.",
+        "1 buổi học ngoại khóa.",
+        "1 tiết (45 phút)."
+      ],
+      "answers": [
+        "2 tiết rời nhau (mỗi tiết 45 phút)."
+      ]
+    },
+    {
+      "question": "Trong KHBD minh họa, tổng thời lượng thực hiện là bao nhiêu?",
+      "options": [
+        "120 phút.",
+        "90 phút (02 tiết).",
+        "45 phút.",
+        "60 phút."
+      ],
+      "answers": [
+        "90 phút (02 tiết)."
+      ]
+    },
+    {
+      "question": "Một trong những thành phần quan trọng của tiêu chí “Nội dung và Học liệu” là gì?",
+      "options": [
+        "Ưu tiên các học liệu có tính giải trí cao.",
+        "Chỉ sử dụng duy nhất học liệu số.",
+        "Kết hợp hài hòa giữa SGK truyền thống và học liệu đa phương tiện từ AI.",
+        "Học liệu không cần kiểm chứng nếu lấy từ các công cụ AI nổi tiếng."
+      ],
+      "answers": [
+        "Kết hợp hài hòa giữa SGK truyền thống và học liệu đa phương tiện từ AI."
+      ]
+    },
+    {
+      "question": "Hoạt động vận dụng “Viết đoạn văn về trách nhiệm khi dùng AI” có mục tiêu gì?",
+      "options": [
+        "Để AI tự đánh giá bài viết của học sinh.",
+        "Để kiểm tra kỹ năng đánh máy của học sinh.",
+        "Để học sinh xin điểm cộng.",
+        "Để củng cố nhận thức về sự thiên vị của AI và sự cần thiết của tính khách quan."
+      ],
+      "answers": [
+        "Để củng cố nhận thức về sự thiên vị của AI và sự cần thiết của tính khách quan."
+      ]
+    },
+    {
+      "question": "Phẩm chất “Trách nhiệm” được hình thành thông qua hoạt động nào trong giáo án?",
+      "options": [
+        "Học sinh có ý thức tránh lan truyền thông tin sai lệch khi sử dụng các công cụ AI.",
+        "Học sinh dùng AI để viết bài thay mình.",
+        "Học sinh học thuộc lòng các định nghĩa về AI.",
+        "Học sinh cài đặt phần mềm diệt virus."
+      ],
+      "answers": [
+        "Học sinh có ý thức tránh lan truyền thông tin sai lệch khi sử dụng các công cụ AI."
+      ]
+    },
+    {
+      "question": "Tại sao hoạt động thảo luận về Deepfake lại phù hợp để phát triển tư duy?",
+      "options": [
+        "Vì nó không liên quan đến kiến thức lịch sử.",
+        "Vì nó giúp học sinh học cách làm video giả mạo.",
+        "Vì nó giúp HS chuyển từ “thao tác máy” sang phân tích, phản biện để phân biệt thật - giả.",
+        "Vì nó làm cho bài học trở nên hiện đại hơn."
+      ],
+      "answers": [
+        "Vì nó giúp HS chuyển từ “thao tác máy” sang phân tích, phản biện để phân biệt thật - giả."
+      ]
+    },
+    {
+      "question": "Thư viện nào được sử dụng trong dự án AI “Chuyển văn bản thành giọng nói”?",
+      "options": [
+        "OpenCV.",
+        "gTTS (Google Text-to-Speech).",
+        "PyTorch.",
+        "TensorFlow."
+      ],
+      "answers": [
+        "gTTS (Google Text-to-Speech)."
+      ]
+    },
+    {
+      "question": "Ưu điểm chính của việc sử dụng các công cụ trực tuyến như Google Colab và Kaggle là gì?",
+      "options": [
+        "Phải trả phí hàng tháng để sử dụng.",
+        "Miễn phí, chạy trên trình duyệt và không cần cài đặt.",
+        "Chỉ chạy được trên hệ điều hành Windows.",
+        "Cần cài đặt nhiều phần mềm phức tạp vào máy tính."
+      ],
+      "answers": [
+        "Miễn phí, chạy trên trình duyệt và không cần cài đặt."
+      ]
+    },
+    {
+      "question": "“Ô mã lệnh” (Code cell) trong Google Colab dùng để làm gì?",
+      "options": [
+        "Để thay đổi màu nền của trang web.",
+        "Để chèn hình ảnh minh họa.",
+        "Để ghi chú và giải thích ý tưởng bằng văn bản.",
+        "Để viết và thực thi mã lệnh Python."
+      ],
+      "answers": [
+        "Để viết và thực thi mã lệnh Python."
+      ]
+    },
+    {
+      "question": "Lệnh nào dùng để cài đặt một thư viện mới vào Notebook trong Colab?",
+      "options": [
+        "import library_name",
+        "run library_name",
+        "!pip install library_name",
+        "save library_name"
+      ],
+      "answers": [
+        "!pip install library_name"
+      ]
+    },
+    {
+      "question": "Kaggle khác với Google Colab ở điểm nổi bật nào?",
+      "options": [
+        "Chỉ dùng để vẽ biểu đồ.",
+        "Không có tính năng chia sẻ bài làm.",
+        "Không cho phép viết mã Python.",
+        "Là một cộng đồng tích hợp sâu với kho dữ liệu khổng lồ (Datasets) và các cuộc thi."
+      ],
+      "answers": [
+        "Là một cộng đồng tích hợp sâu với kho dữ liệu khổng lồ (Datasets) và các cuộc thi."
+      ]
+    },
+    {
+      "question": "Cơ chế “Tự chú ý” (Self-Attention) trong kiến trúc Transformer có vai trò gì?",
+      "options": [
+        "Giúp mô hình nắm bắt ngữ cảnh và mối quan hệ giữa các từ trong câu.",
+        "Giúp máy tính đếm số từ trong câu nhanh hơn.",
+        "Giúp chuyển văn bản thành hình ảnh.",
+        "Giúp AI tự động tắt nguồn khi không sử dụng."
+      ],
+      "answers": [
+        "Giúp mô hình nắm bắt ngữ cảnh và mối quan hệ giữa các từ trong câu."
+      ]
+    },
+    {
+      "question": "“Hallucination” (Ảo giác) ở LLM có nghĩa là gì?",
+      "options": [
+        "AI chỉ trả lời bằng tiếng Anh.",
+        "AI bị nhiễm virus máy tính.",
+        "AI trả lời quá chậm.",
+        "AI tự tin khẳng định những thông tin không có thật (bịa đặt)."
+      ],
+      "answers": [
+        "AI tự tin khẳng định những thông tin không có thật (bịa đặt)."
+      ]
+    },
+    {
+      "question": "Giai đoạn nào trong quá trình huấn luyện LLM giúp mô hình an toàn và hữu ích hơn cho người dùng?",
+      "options": [
+        "Chia từ (Tokenization).",
+        "Tiền huấn luyện (Pre-training).",
+        "Tinh chỉnh (Fine-tuning).",
+        "Học củng cố từ phản hồi của con người (RLHF)."
+      ],
+      "answers": [
+        "Học củng cố từ phản hồi của con người (RLHF)."
+      ]
+    },
+    {
+      "question": "Tại sao câu trả lời của AI về ngành nghề phù hợp với giới tính có thể bị coi là “Thiếu khách quan”?",
+      "options": [
+        "Vì nó phản ánh định kiến xã hội (gender bias) có trong dữ liệu huấn luyện.",
+        "Vì AI cố tình muốn gây tranh cãi.",
+        "Vì câu trả lời quá ngắn gọn.",
+        "Vì AI không biết về các ngành nghề đó."
+      ],
+      "answers": [
+        "Vì nó phản ánh định kiến xã hội (gender bias) có trong dữ liệu huấn luyện."
+      ]
+    },
+    {
+      "question": "Mối quan hệ giữa AI, ML, NLP và LLM được mô tả như thế nào?",
+      "options": [
+        "LLM là một nhánh của NLP, NLP thuộc ML, và ML thuộc AI.",
+        "ML và NLP là hai tên gọi khác của LLM.",
+        "AI là một phần nhỏ trong mô hình LLM.",
+        "Chúng là các thuật ngữ độc lập, không liên quan."
+      ],
+      "answers": [
+        "LLM là một nhánh của NLP, NLP thuộc ML, và ML thuộc AI."
+      ]
+    },
+    {
+      "question": "Một chuyên đề học tập AI hoàn chỉnh bao gồm bao nhiêu thành phần?",
+      "options": [
+        "4 thành phần.",
+        "6 thành phần.",
+        "7 thành phần.",
+        "5 thành phần."
+      ],
+      "answers": [
+        "6 thành phần."
+      ]
+    },
+    {
+      "question": "Khi xây dựng chuyên đề, bảng checklist tự đánh giá giúp giáo viên kiểm soát điều gì?",
+      "options": [
+        "Tốc độ kết nối Internet của phòng máy.",
+        "Màu sắc của các slide trình chiếu.",
+        "Số lượng học sinh đi học đầy đủ.",
+        "Tính logic, sản phẩm đầu ra và sự phù hợp với hạ tầng nhà trường."
+      ],
+      "answers": [
+        "Tính logic, sản phẩm đầu ra và sự phù hợp với hạ tầng nhà trường."
+      ]
+    },
+    {
+      "question": "Mục tiêu của hình thức “Chuyên đề học tập” về AI là gì?",
+      "options": [
+        "Thay thế hoàn toàn môn Tin học.",
+        "Chỉ dành cho học sinh giỏi Tin học.",
+        "Mở rộng, chuyên sâu, đáp ứng định hướng nghề nghiệp và phát triển năng lực cá nhân.",
+        "Giảm bớt số tiết học chính khóa."
+      ],
+      "answers": [
+        "Mở rộng, chuyên sâu, đáp ứng định hướng nghề nghiệp và phát triển năng lực cá nhân."
+      ]
+    },
+    {
+      "question": "Nội dung AI trọng tâm dành cho lớp 11 trong các chuyên đề là gì?",
+      "options": [
+        "Mô hình ngôn ngữ lớn (LLM), kiến trúc Transformer và đạo đức chuyên sâu.",
+        "Nhập môn AI tạo sinh và Prompt Engineering.",
+        "Xây dựng các tác nhân thông minh (AI Agents).",
+        "Cách sử dụng Canva AI."
+      ],
+      "answers": [
+        "Nhập môn AI tạo sinh và Prompt Engineering."
+      ]
+    },
+    {
+      "question": "Ưu điểm lớn nhất của việc dạy AI như một “Chủ đề độc lập” là gì?",
+      "options": [
+        "Nội dung được học có hệ thống, không bị loãng và đảm bảo đúng trọng tâm kiến thức AI.",
+        "Không tốn thời gian chuẩn bị học liệu.",
+        "Không cần giáo viên có chuyên môn.",
+        "Học sinh không cần làm bài kiểm tra."
+      ],
+      "answers": [
+        "Nội dung được học có hệ thống, không bị loãng và đảm bảo đúng trọng tâm kiến thức AI."
+      ]
+    },
+    {
+      "question": "Sản phẩm của hoạt động “Thực hành” trong chuyên đề minh họa là gì?",
+      "options": [
+        "Một bài thuyết trình PowerPoint.",
+        "Một tệp âm thanh .mp3 do AI tạo ra từ văn bản tiếng Việt.",
+        "Một đoạn mã lập trình game.",
+        "Một bộ dữ liệu lớn trên Kaggle."
+      ],
+      "answers": [
+        "Một tệp âm thanh .mp3 do AI tạo ra từ văn bản tiếng Việt."
+      ]
+    },
+    {
+      "question": "Để đánh giá hoạt động “Vận dụng”, giáo viên dựa trên tiêu chí nào?",
+      "options": [
+        "Độ dài của đoạn văn bản nhập vào.",
+        "Khả năng thao tác thành thạo trên đám mây và tinh thần sáng tạo mở rộng (như đổi ngôn ngữ).",
+        "Học sinh có thuộc lòng mã lệnh không.",
+        "Thời gian học sinh ngồi trong phòng máy."
+      ],
+      "answers": [
+        "Khả năng thao tác thành thạo trên đám mây và tinh thần sáng tạo mở rộng (như đổi ngôn ngữ)."
+      ]
+    },
+    {
+      "question": "Hoạt động “Luyện tập” yêu cầu học sinh thực hiện nhiệm vụ gì cụ thể?",
+      "options": [
+        "Vẽ tranh minh họa cho bài thơ.",
+        "Viết đoạn giới thiệu “Ngày hội học sinh sáng tạo” và tinh chỉnh văn bản để AI đọc tự nhiên hơn.",
+        "Tìm kiếm lỗi sai trong mã nguồn của bạn khác.",
+        "Tự lập trình một mô hình LLM mới."
+      ],
+      "answers": [
+        "Viết đoạn giới thiệu “Ngày hội học sinh sáng tạo” và tinh chỉnh văn bản để AI đọc tự nhiên hơn."
+      ]
+    },
+    {
+      "question": "Trong cấu trúc bài học chuyên đề, hoạt động “Khám phá” có mục tiêu gì?",
+      "options": [
+        "Áp dụng kiến thức vào thực tế đời sống.",
+        "Làm quen với công cụ hoặc môi trường học tập mới.",
+        "Chấm điểm sản phẩm của học sinh.",
+        "Kiểm tra kiến thức cũ."
+      ],
+      "answers": [
+        "Làm quen với công cụ hoặc môi trường học tập mới."
+      ]
+    },
+    {
+      "question": "Tại sao việc “Chia sẻ quyền truy cập” cho giáo viên lại quan trọng trong các công cụ đám mây?",
+      "options": [
+        "Để tiết kiệm dung lượng bộ nhớ máy tính.",
+        "Để AI có thể học từ bài làm của học sinh.",
+        "Để giáo viên có thể chấm điểm và nhận xét trực tiếp trên sản phẩm của học sinh.",
+        "Để giáo viên có thể xóa bài của học sinh."
+      ],
+      "answers": [
+        "Để giáo viên có thể chấm điểm và nhận xét trực tiếp trên sản phẩm của học sinh."
+      ]
+    },
+    {
+      "question": "Để thực hiện rà soát tích hợp AI vào môn Lịch sử 10 theo hướng dẫn trong clip, người dùng cần chuẩn bị những nguồn dữ liệu chính nào tải lên NotebookLM?",
+      "options": [
+        "Sách giáo khoa Lịch sử 10 và các bài báo về trí tuệ nhân tạo.",
+        "Sách giáo khoa Lịch sử 10 và Khung nội dung AI theo Quyết định 3439.",
+        "Kế hoạch giáo dục nhà trường và danh mục thiết bị dạy học.",
+        "Các video bài giảng mẫu và hướng dẫn sử dụng Google Search."
+      ],
+      "answers": [
+        "Sách giáo khoa Lịch sử 10 và Khung nội dung AI theo Quyết định 3439."
+      ]
+    },
+    {
+      "question": "Khi soạn câu lệnh (prompt) rà soát cho các môn khoa học xã hội như Lịch sử, clip gợi ý người dùng nên nhấn mạnh vào những chủ đề nào trong Khung 2422?",
+      "options": [
+        "Lấy con người làm trung tâm, đạo đức AI và phản biện thông tin.",
+        "Kỹ thuật lập trình và quản trị cơ sở dữ liệu.",
+        "Cách xây dựng thuật toán và bảo trì hệ thống AI.",
+        "Lịch sử phát triển phần cứng và mạng máy tính."
+      ],
+      "answers": [
+        "Lấy con người làm trung tâm, đạo đức AI và phản biện thông tin."
+      ]
+    },
+    {
+      "question": "Theo hướng dẫn, chỉ số nội dung AI (ví dụ: 10.A2.1) cần được định dạng như thế nào trong bảng kết quả rà soát?",
+      "options": [
+        "Khối lớp, tên chủ đề và số thứ tự nội dung trong khung 3439.",
+        "Tên nhà xuất bản sách giáo khoa và số trang tương ứng.",
+        "Số thứ tự bài học và ngày tháng năm thực hiện.",
+        "Tên giáo viên soạn và mã số định danh của học sinh."
+      ],
+      "answers": [
+        "Khối lớp, tên chủ đề và số thứ tự nội dung trong khung 3439."
+      ]
+    },
+    {
+      "question": "Trong ví dụ về bài \"Hiện thực lịch sử và nhận thức lịch sử\", mục tiêu chung sau khi tích hợp AI hướng tới việc rèn luyện năng lực gì cho học sinh?",
+      "options": [
+        "Kỹ năng sử dụng chatbot để viết thay bài thu hoạch lịch sử.",
+        "Cách lập trình một ứng dụng AI chuyên về nghiên cứu sử học.",
+        "Ghi nhớ chính xác các mốc thời gian sự kiện trong sách giáo khoa.",
+        "Nhận diện và phê phán sự thiên vị dữ liệu (bias) của công cụ AI khi tái hiện lịch sử."
+      ],
+      "answers": [
+        "Nhận diện và phê phán sự thiên vị dữ liệu (bias) của công cụ AI khi tái hiện lịch sử."
+      ]
+    },
+    {
+      "question": "Clip khẳng định việc sử dụng công cụ AI như NotebookLM mang lại thay đổi gì đối với người học và người giáo viên?",
+      "options": [
+        "Giúp người dùng tư duy ở mức cao hơn để xây dựng prompt kỹ lưỡng và phản biện kết quả.",
+        "Thay thế hoàn toàn vai trò của giáo viên trong việc soạn kế hoạch bài dạy.",
+        "Chỉ có tác dụng lưu trữ dữ liệu chứ không hỗ trợ tư duy sáng tạo.",
+        "Giúp người dùng trở nên lười biếng hơn vì máy đã làm hết mọi việc."
+      ],
+      "answers": [
+        "Giúp người dùng tư duy ở mức cao hơn để xây dựng prompt kỹ lưỡng và phản biện kết quả."
+      ]
+    },
+    {
+      "question": "Khi soạn câu lệnh (Prompt), yêu cầu nào sau đây là bắt buộc để AI phân bổ thời gian hợp lý cho các hoạt động?",
+      "options": [
+        "Ghi rõ thời gian của mỗi hoạt động ngay sau tên hoạt động.",
+        "Yêu cầu AI tự quyết định thời gian dựa trên độ khó của bài học.",
+        "Yêu cầu AI liệt kê thời gian vào phần cuối cùng của giáo án.",
+        "Chỉ cần ghi tổng thời gian của cả tiết học là 45 phút."
+      ],
+      "answers": [
+        "Ghi rõ thời gian của mỗi hoạt động ngay sau tên hoạt động."
+      ]
+    },
+    {
+      "question": "Mỗi hoạt động dạy học trong tiến trình của giáo án 5512 phải đảm bảo đầy đủ 4 yếu tố nào sau đây?",
+      "options": [
+        "Mục tiêu, Nội dung, Sản phẩm, Tổ chức thực hiện.",
+        "Tên hoạt động, Thời gian, Người thực hiện, Nhận xét.",
+        "Khởi động, Khám phá, Luyện tập, Vận dụng.",
+        "Kiến thức, Năng lực, Phẩm chất, Thiết bị dạy học."
+      ],
+      "answers": [
+        "Mục tiêu, Nội dung, Sản phẩm, Tổ chức thực hiện."
+      ]
+    },
+    {
+      "question": "Sau khi Gemini Notebook tạo ra bản thảo kế hoạch bài dạy, giáo viên cần thực hiện bước quan trọng nào trước khi sử dụng?",
+      "options": [
+        "Thực hiện phản biện và kiểm tra lại tính hợp lý của nội dung, thời gian và trích dẫn.",
+        "Gửi cho tổ chuyên môn để xin ý kiến đóng góp ngay lập tức.",
+        "Xóa bỏ các nội dung AI đã tích hợp để giữ nguyên kiến thức môn học chính.",
+        "Chỉnh sửa định dạng phông chữ và cỡ chữ cho đẹp mắt."
+      ],
+      "answers": [
+        "Thực hiện phản biện và kiểm tra lại tính hợp lý của nội dung, thời gian và trích dẫn."
+      ]
+    },
+    {
+      "question": "Tại sao chuyên gia khuyên giáo viên nên cắt riêng bài học cần soạn từ tệp PDF sách giáo khoa thay vì tải lên cả cuốn sách?",
+      "options": [
+        "Để AI có thể tập trung vào phần mục lục của cuốn sách tốt hơn.",
+        "Vì NotebookLM giới hạn dung lượng tệp tải lên dưới 10MB.",
+        "Để tiết kiệm thời gian chờ đợi NotebookLM quét dữ liệu.",
+        "Để tránh gây cho hệ thống AI sự phức tạp về dữ liệu, giúp kết quả xử lý chính xác hơn."
+      ],
+      "answers": [
+        "Để tránh gây cho hệ thống AI sự phức tạp về dữ liệu, giúp kết quả xử lý chính xác hơn."
+      ]
+    },
+    {
+      "question": "Theo hướng dẫn, hai tệp dữ liệu cốt lõi nào giáo viên cần chuẩn bị để tải lên Gemini Notebook khi bắt đầu soạn giáo án?",
+      "options": [
+        "Nội dung bài học cụ thể từ sách giáo khoa và mẫu giáo án theo hướng dẫn 5512.",
+        "Toàn bộ sách giáo khoa điện tử và các bài báo về công nghệ AI.",
+        "Danh sách học sinh lớp và bảng phân phối chương trình môn học.",
+        "Khung năng lực AI 3439 và video minh họa các hoạt động dạy học."
+      ],
+      "answers": [
+        "Nội dung bài học cụ thể từ sách giáo khoa và mẫu giáo án theo hướng dẫn 5512."
+      ]
+    },
+    {
+      "question": "Đặc trưng cơ bản làm nên sự khác biệt của câu lạc bộ AI so với lớp học chính khóa là gì?",
+      "options": [
+        "Tự nguyện, linh hoạt, hướng thực tiễn; học sinh được chọn chủ đề quan tâm.",
+        "Chỉ dành cho học sinh giỏi môn Tin học.",
+        "Bắt buộc với toàn bộ học sinh và theo một chương trình cố định.",
+        "Do Bộ GD&ĐT quy định chi tiết nội dung từng buổi sinh hoạt."
+      ],
+      "answers": [
+        "Tự nguyện, linh hoạt, hướng thực tiễn; học sinh được chọn chủ đề quan tâm."
+      ]
+    },
+    {
+      "question": "Vai trò của giáo viên trong câu lạc bộ AI được xác định như thế nào?",
+      "options": [
+        "Là người cố vấn, định hướng, hỗ trợ; học sinh là chủ thể tự quản.",
+        "Chỉ phụ trách quản lý hành chính, không tham gia chuyên môn.",
+        "Là người quyết định mọi chủ đề và các bước tạo sản phẩm cho học sinh.",
+        "Là người giảng bài, truyền đạt kiến thức theo cách áp đặt."
+      ],
+      "answers": [
+        "Là người cố vấn, định hướng, hỗ trợ; học sinh là chủ thể tự quản."
+      ]
+    },
+    {
+      "question": "Nội dung nào sau đây là yêu cầu bắt buộc, cần giữ xuyên suốt mọi hoạt động của câu lạc bộ AI?",
+      "options": [
+        "Sản phẩm của câu lạc bộ phải có khả năng thương mại hóa.",
+        "Mọi học sinh trong câu lạc bộ phải lập trình được bằng Python.",
+        "Mỗi buổi sinh hoạt phải có một chuyên gia bên ngoài tham dự.",
+        "Bảo đảm an toàn thông tin, bảo vệ dữ liệu cá nhân và sử dụng AI có trách nhiệm."
+      ],
+      "answers": [
+        "Bảo đảm an toàn thông tin, bảo vệ dữ liệu cá nhân và sử dụng AI có trách nhiệm."
+      ]
+    },
+    {
+      "question": "Trong câu lạc bộ AI, giáo viên nên đảm nhận những công việc nào dưới đây?",
+      "options": [
+        "Khơi gợi ý tưởng và tổ chức hoạt động cho học sinh.",
+        "Hỗ trợ kỹ thuật và kết nối các nguồn lực bên ngoài.",
+        "Định hướng, giám sát việc bảo đảm an toàn thông tin, đạo đức và bảo vệ dữ liệu.",
+        "Giảng bài theo một chương trình cố định, bắt buộc như lớp chính khóa.",
+        "Quyết định mọi chủ đề và quy trình tạo ra sản phẩm cho học sinh."
+      ],
+      "answers": [
+        "Khơi gợi ý tưởng và tổ chức hoạt động cho học sinh.",
+        "Hỗ trợ kỹ thuật và kết nối các nguồn lực bên ngoài.",
+        "Định hướng, giám sát việc bảo đảm an toàn thông tin, đạo đức và bảo vệ dữ liệu."
+      ]
+    },
+    {
+      "question": "Điều nào dưới đây là đúng khi nói về việc tổ chức giáo dục AI thông qua hình thức câu lạc bộ?",
+      "options": [
+        "Bắt buộc mỗi trường phải thành lập ít nhất ba câu lạc bộ AI.",
+        "Không được phép lồng ghép vào các câu lạc bộ khác.",
+        "Có thể lồng ghép nội dung giáo dục AI vào các câu lạc bộ sẵn có như cờ, nghệ thuật, thể thao, truyền thông…",
+        "Chỉ được thực hiện trong câu lạc bộ Tin học hoặc câu lạc bộ AI."
+      ],
+      "answers": [
+        "Có thể lồng ghép nội dung giáo dục AI vào các câu lạc bộ sẵn có như cờ, nghệ thuật, thể thao, truyền thông…"
+      ]
+    },
+    {
+      "question": "Khi thiết kế trải nghiệm AI đơn giản cho học sinh phổ thông, ưu tiên nào dưới đây phù hợp nhất?",
+      "options": [
+        "Yêu cầu học sinh lập trình mô hình từ đầu bằng Python.",
+        "Chỉ tổ chức cho học sinh chuyên Tin học.",
+        "Đề xuất nhà trường đầu tư phần mềm bản quyền đắt tiền.",
+        "Dùng công cụ trực quan, miễn phí, không đòi hỏi lập trình phức tạp."
+      ],
+      "answers": [
+        "Dùng công cụ trực quan, miễn phí, không đòi hỏi lập trình phức tạp."
+      ]
+    },
+    {
+      "question": "Phát biểu nào đúng về định hướng của hoạt động CLB, ngoại khóa AI?",
+      "options": [
+        "Nhằm phổ cập AI đại trà cho 100% học sinh trong trường.",
+        "Bắt buộc mọi học sinh tham gia để bảo đảm công bằng.",
+        "Thay thế cho hình thức lồng ghép trong môn học.",
+        "Trên tinh thần tự nguyện, nhằm mở rộng, nâng cao và truyền cảm hứng cho học sinh quan tâm."
+      ],
+      "answers": [
+        "Trên tinh thần tự nguyện, nhằm mở rộng, nâng cao và truyền cảm hứng cho học sinh quan tâm."
+      ]
+    },
+    {
+      "question": "Trong trải nghiệm mẫu \"Phân loại bằng học máy\", quy trình xây dựng mô hình gồm bốn bước theo thứ tự nào?",
+      "options": [
+        "Huấn luyện → Chuẩn bị dữ liệu → Đánh giá → Chọn thuật toán.",
+        "Chuẩn bị dữ liệu → Chọn thuật toán → Huấn luyện mô hình → Đánh giá kết quả.",
+        "Chọn thuật toán → Chuẩn bị dữ liệu → Đánh giá → Huấn luyện.",
+        "Chuẩn bị dữ liệu → Huấn luyện → Chọn thuật toán → Đánh giá."
+      ],
+      "answers": [
+        "Chuẩn bị dữ liệu → Chọn thuật toán → Huấn luyện mô hình → Đánh giá kết quả."
+      ]
+    },
+    {
+      "question": "Khi tổ chức hoạt động trải nghiệm, sự kiện và kết nối doanh nghiệp–chuyên gia, những yêu cầu nào thuộc nhóm BẮT BUỘC cần bảo đảm?",
+      "options": [
+        "Để doanh nghiệp tài trợ được quảng cáo sản phẩm tự do trong hoạt động của học sinh.",
+        "Bảo vệ dữ liệu cá nhân của những người có liên quan.",
+        "Đặt an toàn của học sinh lên hàng đầu.",
+        "Kiểm chứng thông tin, tôn trọng bản quyền khi sử dụng AI.",
+        "Minh bạch và tuân thủ quy định pháp luật hiện hành."
+      ],
+      "answers": [
+        "Bảo vệ dữ liệu cá nhân của những người có liên quan.",
+        "Đặt an toàn của học sinh lên hàng đầu.",
+        "Kiểm chứng thông tin, tôn trọng bản quyền khi sử dụng AI.",
+        "Minh bạch và tuân thủ quy định pháp luật hiện hành."
+      ]
+    },
+    {
+      "question": "Những tiêu chí nào dưới đây là phù hợp cho Cuộc thi Ý tưởng thiết kế công cụ AI?",
+      "options": [
+        "Tổ chức theo nhóm 3–5 học sinh.",
+        "Có thể kết hợp phần phản biện, trình bày trước ban giám khảo và khách mời.",
+        "Chỉ dành cho học sinh đã biết lập trình nâng cao.",
+        "Sản phẩm dự thi có thể là poster, slide hoặc video ngắn.",
+        "Nhà trường có thể phát động trong khoảng 1–2 tháng trước khi tổ chức buổi thi."
+      ],
+      "answers": [
+        "Tổ chức theo nhóm 3–5 học sinh.",
+        "Có thể kết hợp phần phản biện, trình bày trước ban giám khảo và khách mời.",
+        "Sản phẩm dự thi có thể là poster, slide hoặc video ngắn.",
+        "Nhà trường có thể phát động trong khoảng 1–2 tháng trước khi tổ chức buổi thi."
+      ]
+    },
+    {
+      "question": "Những phát biểu nào sau đây ĐÚNG về một bản kế hoạch hoạt động CLB/ngoại khóa AI đạt yêu cầu?",
+      "options": [
+        "Mục tiêu được neo vào các mạch năng lực NLa–NLd và viết theo hướng \"đo được\".",
+        "Tiến trình được chia thành các mốc thời gian rõ ràng, khả thi với thời lượng.",
+        "Chỉ cần nêu tên hoạt động và thời gian, các mục khác là tùy chọn.",
+        "Có xác định sản phẩm thu hoạch cụ thể của học sinh và tiêu chí đánh giá.",
+        "Kế hoạch càng nhiều nội dung và công cụ phức tạp thì càng được đánh giá cao."
+      ],
+      "answers": [
+        "Mục tiêu được neo vào các mạch năng lực NLa–NLd và viết theo hướng \"đo được\".",
+        "Tiến trình được chia thành các mốc thời gian rõ ràng, khả thi với thời lượng.",
+        "Có xác định sản phẩm thu hoạch cụ thể của học sinh và tiêu chí đánh giá."
+      ]
+    },
+    {
+      "question": "Sản phẩm đầu ra mà thầy cô cần đạt được sau bài học vừa rồi là gì?",
+      "options": [
+        "Một kế hoạch hoạt động CLB hoặc sự kiện ngoại khóa AI hoàn chỉnh.",
+        "Một báo cáo đánh giá thực trạng hạ tầng công nghệ của trường.",
+        "Một kế hoạch bài dạy tích hợp AI theo Công văn 5512.",
+        "Một kế hoạch dự án học tập AI cho học sinh."
+      ],
+      "answers": [
+        "Một kế hoạch hoạt động CLB hoặc sự kiện ngoại khóa AI hoàn chỉnh."
+      ]
+    },
+    {
+      "question": "Yêu cầu bắt buộc khi viết mục tiêu cho kế hoạch hoạt động là gì?",
+      "options": [
+        "Neo mục tiêu vào khung năng lực AI (NLa–NLd) và gắn phẩm chất, năng lực chung.",
+        "Sao chép nguyên mục tiêu từ một kế hoạch mẫu có sẵn.",
+        "Chỉ cần nêu số lượng học sinh tham gia và thời lượng buổi sinh hoạt.",
+        "Ưu tiên mô tả thiết bị, phần mềm hiện đại sẽ trang bị."
+      ],
+      "answers": [
+        "Neo mục tiêu vào khung năng lực AI (NLa–NLd) và gắn phẩm chất, năng lực chung."
+      ]
+    },
+    {
+      "question": "Đối tượng và quy mô của hoạt động CLB/ngoại khóa AI nên được xác định thế nào?",
+      "options": [
+        "Chỉ tổ chức cho học sinh lớp 12 để định hướng nghề nghiệp.",
+        "Hướng tới học sinh quan tâm, có năng khiếu/sở thích; không nhất thiết phổ cập đại trà.",
+        "Chỉ dành cho học sinh giỏi môn Tin học.",
+        "Bắt buộc 100% học sinh toàn trường tham gia."
+      ],
+      "answers": [
+        "Hướng tới học sinh quan tâm, có năng khiếu/sở thích; không nhất thiết phổ cập đại trà."
+      ]
+    },
+    {
+      "question": "Tiêu chí ưu tiên khi chọn công cụ, học liệu cho hoạt động là gì?",
+      "options": [
+        "Bất kỳ công cụ nào miễn là học sinh thấy thú vị.",
+        "Công cụ trực quan, miễn phí/mã nguồn mở, an toàn, phù hợp lứa tuổi.",
+        "Công cụ đòi hỏi kỹ năng lập trình chuyên sâu để thử thách học sinh.",
+        "Công cụ trả phí, càng nhiều tính năng nâng cao càng tốt."
+      ],
+      "answers": [
+        "Công cụ trực quan, miễn phí/mã nguồn mở, an toàn, phù hợp lứa tuổi."
+      ]
+    },
+    {
+      "question": "Đặc điểm nào sau đây không phải là đặc trưng của một dự án học tập AI?",
+      "options": [
+        "Chỉ diễn ra gọn trong một buổi sinh hoạt ngắn.",
+        "Là hoạt động thực tiễn, có mục tiêu rõ ràng.",
+        "Kéo dài từ vài tuần đến vài tháng.",
+        "Học sinh áp dụng kiến thức AI để giải quyết vấn đề thực tế hoặc tạo sản phẩm."
+      ],
+      "answers": [
+        "Chỉ diễn ra gọn trong một buổi sinh hoạt ngắn."
+      ]
+    },
+    {
+      "question": "Giai đoạn nào của dự án thường kéo dài nhất?",
+      "options": [
+        "Lập kế hoạch.",
+        "Triển khai thực hiện.",
+        "Đánh giá & trình bày.",
+        "Ba giai đoạn dài bằng nhau."
+      ],
+      "answers": [
+        "Triển khai thực hiện."
+      ]
+    },
+    {
+      "question": "Khi hướng dẫn học sinh làm dự án, những yêu cầu nào dưới đây về đạo đức – an toàn – dữ liệu cần lồng ghép xuyên suốt?",
+      "options": [
+        "Tôn trọng bản quyền khi dùng dữ liệu, hình ảnh, mã nguồn.",
+        "Kiểm chứng thông tin và độ tin cậy của nguồn dữ liệu.",
+        "Thu thập đủ nhiều thông tin cá nhân của bạn bè để giúp mô hình chính xác hơn.",
+        "Bảo vệ dữ liệu cá nhân — không thu thập / không làm lộ."
+      ],
+      "answers": [
+        "Tôn trọng bản quyền khi dùng dữ liệu, hình ảnh, mã nguồn.",
+        "Kiểm chứng thông tin và độ tin cậy của nguồn dữ liệu.",
+        "Bảo vệ dữ liệu cá nhân — không thu thập / không làm lộ."
+      ]
+    },
+    {
+      "question": "Quy trình thực hiện một dự án gồm ba giai đoạn chính theo thứ tự nào?",
+      "options": [
+        "Triển khai → Lập kế hoạch → Đánh giá, cải tiến & trình bày.",
+        "Lập kế hoạch & trình bày → Đánh giá, cải tiến → Triển khai.",
+        "Lập kế hoạch → Đánh giá, cải tiến & trình bày → Triển khai.",
+        "Lập kế hoạch → Triển khai thực hiện → Đánh giá, cải tiến & trình bày."
+      ],
+      "answers": [
+        "Lập kế hoạch → Triển khai thực hiện → Đánh giá, cải tiến & trình bày."
+      ]
+    },
+    {
+      "question": "Trong dạy học dự án, vai trò chủ yếu của giáo viên là gì?",
+      "options": [
+        "Người trực tiếp đưa ý tưởng để nhóm học sinh lập trình.",
+        "Giúp đỡ học sinh thực hiện các phần khó để bảo đảm sản phẩm đạt chất lượng.",
+        "Người quan sát, không can thiệp vào bất kỳ khâu nào.",
+        "Người cố vấn, dẫn dắt; định hướng và hỗ trợ để học sinh chủ động."
+      ],
+      "answers": [
+        "Người cố vấn, dẫn dắt; định hướng và hỗ trợ để học sinh chủ động."
+      ]
+    },
+    {
+      "question": "Phát biểu nào đúng về phân hóa và mở rộng dự án theo điều kiện/bối cảnh?",
+      "options": [
+        "Chỉ được dùng đúng 3 đề tài mẫu, không được mở rộng.",
+        "Các địa phương khó khăn có thể ưu tiên giới thiệu các công cụ trực quan, không cần lập trình.",
+        "Khuyến khích chọn vấn đề gần gũi, gắn với bối cảnh địa phương.",
+        "Mọi dự án bắt buộc phải gắn với lập trình sản phẩm mới đạt yêu cầu.",
+        "Với cùng một đề tài, giáo viên có thể điều chỉnh độ sâu kỹ thuật cho vừa sức học sinh.",
+        "Nên khuyến khích học sinh năng khiếu sử dụng các ngôn ngữ lập trình và tìm hiểu, khám phá các mô hình tự huấn luyện."
+      ],
+      "answers": [
+        "Các địa phương khó khăn có thể ưu tiên giới thiệu các công cụ trực quan, không cần lập trình.",
+        "Khuyến khích chọn vấn đề gần gũi, gắn với bối cảnh địa phương.",
+        "Với cùng một đề tài, giáo viên có thể điều chỉnh độ sâu kỹ thuật cho vừa sức học sinh.",
+        "Nên khuyến khích học sinh năng khiếu sử dụng các ngôn ngữ lập trình và tìm hiểu, khám phá các mô hình tự huấn luyện."
+      ]
+    },
+    {
+      "question": "Dự án \"Tạo Chatbot trường học\" thuộc loại hình nào?",
+      "options": [
+        "Xây dựng công cụ.",
+        "Hoạt động trải nghiệm / sự kiện.",
+        "Nghiên cứu khoa học.",
+        "Phân tích dữ liệu."
+      ],
+      "answers": [
+        "Xây dựng công cụ."
+      ]
+    },
+    {
+      "question": "Dự án \"Nghiên cứu thiên vị trong các hệ thống AI\" gắn với mục tiêu giúp học sinh đạt được các yêu cầu cần đạt thuộc những khía cạnh năng lực nào?",
+      "options": [
+        "NLb – Đạo đức AI.",
+        "NLd – Thiết kế hệ thống AI.",
+        "NLc – Các kĩ thuật và ứng dụng AI.",
+        "NLa – Tư duy lấy con người làm trung tâm."
+      ],
+      "answers": [
+        "NLb – Đạo đức AI.",
+        "NLc – Các kĩ thuật và ứng dụng AI.",
+        "NLa – Tư duy lấy con người làm trung tâm."
+      ]
+    },
+    {
+      "question": "Những nguyên tắc nào dưới đây cần lồng ghép xuyên suốt mọi dự án?",
+      "options": [
+        "Tính nhân văn — giải pháp thực sự vì con người, có ích cho cộng đồng.",
+        "Tin tuyệt đối vào kết quả AI để tiết kiệm thời gian.",
+        "Kiểm chứng — kết quả AI có thể sai, phải đối chiếu nguồn tin cậy.",
+        "Tôn trọng bản quyền & quyền riêng tư.",
+        "Ưu tiên tốc độ, bỏ qua kiểm chứng để kịp tiến độ.",
+        "Minh bạch rằng sản phẩm là AI và có giới hạn."
+      ],
+      "answers": [
+        "Tính nhân văn — giải pháp thực sự vì con người, có ích cho cộng đồng.",
+        "Kiểm chứng — kết quả AI có thể sai, phải đối chiếu nguồn tin cậy.",
+        "Tôn trọng bản quyền & quyền riêng tư.",
+        "Minh bạch rằng sản phẩm là AI và có giới hạn."
+      ]
+    },
+    {
+      "question": "Khi làm chatbot trường học, lưu ý nào sau đây là đúng về đạo đức – dữ liệu?",
+      "options": [
+        "Giấu việc dùng AI để người dùng tin tưởng hơn.",
+        "Nạp toàn bộ điểm số, hồ sơ học sinh lên nền tảng công khai để trả lời chính xác hơn.",
+        "Không đưa dữ liệu cá nhân lên nền tảng công khai; kiểm chứng và dẫn nguồn chính thức.",
+        "Không cần dẫn nguồn vì chatbot luôn trả lời đúng."
+      ],
+      "answers": [
+        "Không đưa dữ liệu cá nhân lên nền tảng công khai; kiểm chứng và dẫn nguồn chính thức."
+      ]
+    },
+    {
+      "question": "Khi dùng AI hỗ trợ soạn kế hoạch, những nguyên tắc nào cần tuân thủ?",
+      "options": [
+        "Kiểm chứng tính chính xác, tính sư phạm và tính pháp lý của nội dung do AI tạo ra.",
+        "Không đưa dữ liệu cá nhân của học sinh lên các công cụ công khai.",
+        "Chấp nhận toàn bộ nội dung AI đề xuất mà không chỉnh sửa.",
+        "Giao toàn bộ quyết định sư phạm cho AI.",
+        "Minh bạch mức độ sử dụng AI; quyết định sư phạm thuộc về giáo viên."
+      ],
+      "answers": [
+        "Kiểm chứng tính chính xác, tính sư phạm và tính pháp lý của nội dung do AI tạo ra.",
+        "Không đưa dữ liệu cá nhân của học sinh lên các công cụ công khai.",
+        "Minh bạch mức độ sử dụng AI; quyết định sư phạm thuộc về giáo viên."
+      ]
+    },
+    {
+      "question": "Sản phẩm đầu ra mà giáo viên cần đạt được trong bài học vừa rồi là gì?",
+      "options": [
+        "Một kế hoạch sinh hoạt câu lạc bộ AI.",
+        "Một kế hoạch dự án học tập AI hoàn chỉnh cho học sinh.",
+        "Một đề kiểm tra đánh giá năng lực AI.",
+        "Một báo cáo nghiên cứu khoa học về AI."
+      ],
+      "answers": [
+        "Một kế hoạch dự án học tập AI hoàn chỉnh cho học sinh."
+      ]
+    },
+    {
+      "question": "Vai trò chính của sản phẩm trung gian ở mỗi giai đoạn là gì?",
+      "options": [
+        "Thay thế cho sản phẩm cuối.",
+        "Rút ngắn thời lượng dự án.",
+        "Giúp giáo viên theo dõi tiến trình và can thiệp kịp thời."
+      ],
+      "answers": [
+        "Giúp giáo viên theo dõi tiến trình và can thiệp kịp thời."
+      ]
+    },
+    {
+      "question": "Những biện pháp nào thể hiện việc phân hoá dự án phù hợp với điều kiện và năng lực?",
+      "options": [
+        "Bỏ qua bối cảnh địa phương để bảo đảm tính thống nhất.",
+        "Bắt buộc mọi trường sử dụng chung một công cụ lập trình nâng cao.",
+        "Phân vai linh hoạt; tách nhiệm vụ cốt lõi và nhiệm vụ nâng cao.",
+        "Đối với học sinh năng khiếu, nên khuyến khích khám phá lập trình với các thư viện mã nguồn mở.",
+        "Trong điều kiện khó khăn, có thể ưu tiên công cụ trực quan, miễn phí."
+      ],
+      "answers": [
+        "Phân vai linh hoạt; tách nhiệm vụ cốt lõi và nhiệm vụ nâng cao.",
+        "Đối với học sinh năng khiếu, nên khuyến khích khám phá lập trình với các thư viện mã nguồn mở.",
+        "Trong điều kiện khó khăn, có thể ưu tiên công cụ trực quan, miễn phí."
+      ]
+    },
+    {
+      "question": "Trình tự đúng của ba giai đoạn trong quy trình dự án là:",
+      "options": [
+        "Lập kế hoạch → Đánh giá, cải tiến & trình bày → Triển khai.",
+        "Lập kế hoạch → Triển khai → Đánh giá, cải tiến & trình bày.",
+        "Triển khai → Lập kế hoạch → Đánh giá, cải tiến & trình bày.",
+        "Lập kế hoạch & trình bày → Đánh giá, cải tiến → Triển khai."
+      ],
+      "answers": [
+        "Lập kế hoạch → Triển khai → Đánh giá, cải tiến & trình bày."
+      ]
+    }
+  ],
+  "note": "Existing inferred answers; not all verified against portal grading."
+}
