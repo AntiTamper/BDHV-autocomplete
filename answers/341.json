@@ -394,7 +394,7 @@
         "Cách sử dụng Canva AI."
       ],
       "answers": [
-        "Nhập môn AI tạo sinh và Prompt Engineering."
+        "Mô hình ngôn ngữ lớn (LLM), kiến trúc Transformer và đạo đức chuyên sâu."
       ]
     },
     {
@@ -1187,6 +1187,18 @@
       ]
     },
     {
+      "question": "Mục tiêu của giáo dục AI trong trường phổ thông là gì?",
+      "options": [
+        "Đào tạo học sinh trở thành chuyên gia AI từ sớm.",
+        "Giúp học sinh hiểu, sử dụng, đánh giá và ứng xử có trách nhiệm với AI.",
+        "Thay thế các môn học hiện hành bằng các môn học về AI.",
+        "Chỉ phục vụ các cuộc thi công nghệ và lập trình."
+      ],
+      "answers": [
+        "Giúp học sinh hiểu, sử dụng, đánh giá và ứng xử có trách nhiệm với AI."
+      ]
+    },
+    {
       "question": "Đâu là một trong những hình thức triển khai giáo dục AI trong nhà trường?",
       "options": [
         "Chỉ triển khai thông qua các khóa học trực tuyến.",
@@ -1427,5 +1439,5 @@
       ]
     }
   ],
-  "note": "Existing inferred answers; not all verified against portal grading."
+  "note": "Inferred course answers cross-checked against published THPT pilot-training materials and official education framework decisions; not verified against the portal grading key. The source has 117 distinct question-and-options sets (116 distinct question texts). The pilot-framework question offers no factually correct option; likely intended answer retained."
 }
