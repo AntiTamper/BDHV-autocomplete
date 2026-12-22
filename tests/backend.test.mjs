@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { API_BASE, COURSE_ID, createBackend } from '../src/backend.js';
+import { API_BASE, COURSE_ID, createBackend, normalizeQuiz } from '../src/backend.js';
 import {
   createFetchQueue,
   jsonResponse,
@@ -19,6 +19,17 @@ function makeBackend(responses, token = syntheticToken, beforeWrite) {
     calls: queue.calls,
   };
 }
+
+test('nullable learner-work flag is accepted only for an unstarted quiz', () => {
+  const raw = syntheticQuizData({ isLearnerWork: null, startDate: null, completeDate: null });
+  const lesson = { id: syntheticIds.quiz, complete: false, blocked: false };
+  const quiz = normalizeQuiz(raw, lesson);
+  assert.equal(quiz.inProgress, false);
+  assert.equal(quiz.supported, true);
+  assert.equal(quiz.questions.length, 3);
+  assert.throws(() => normalizeQuiz({ ...raw, startDate: '2026-12-01T09:00:00Z' }, lesson), error => error.kind === 'schema');
+  assert.throws(() => normalizeQuiz({ ...raw, isLearnerWork: 'false' }, lesson), error => error.kind === 'schema');
+});
 
 function quizResponses({ lesson = {}, quiz = {}, course = syntheticCourseData() } = {}) {
   return [

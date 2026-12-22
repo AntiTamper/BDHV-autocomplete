@@ -225,11 +225,12 @@ function extractQuestions(items, { reviewMode = false, reviewId = null, isCorrec
 }
 
 export function normalizeQuiz(data, lesson) {
-  if (!record(data) || !Array.isArray(data.items) || typeof data.isLearnerWork !== "boolean") throw new BackendError("schema");
+  if (!record(data) || !Array.isArray(data.items) || typeof data.isLearnerWork !== "boolean" &&
+      !(data.isLearnerWork === null && data.startDate === null && data.completeDate === null)) throw new BackendError("schema");
   const { questions, supported } = extractQuestions(data.items);
   return {
     id: positiveId(data.id), lessonId: lesson.id, questions, supported,
-    inProgress: data.isLearnerWork && Boolean(data.startDate) && !data.completeDate,
+    inProgress: data.isLearnerWork === true && Boolean(data.startDate) && !data.completeDate,
     blocked: lesson.blocked || data.isSuspended === true,
     startedAt: data.startDate,
     durationSeconds: data.minuteOfWork,

@@ -1,4 +1,4 @@
-# Extension guide — 2.0.10
+# Extension guide — 2.0.11
 
 Load the downloaded folder with **Load unpacked**, disable older copies, and refresh the signed-in portal tab. The panel shows its version and selected course ID.
 
@@ -20,6 +20,10 @@ Live testing on course 341 confirmed that full duration 469 seconds completed vi
 `allTimeLearned` is an absolute total, not a per-request increment. The public client merges it with `Math.max`: [client source](https://cdn1-gov1.cls.net.vn/js/ViewContentCourse.a11b8619.js). The [v2.0.1 source](https://github.com/AntiTamper/BDHV-autocomplete/blob/60490f36c17dfd3df56719f0b1e08fca5282db3ee054f80052fa113543436a31/src/backend.js) preserves recorded time. The fallback uses the selected lesson's current duration rather than hardcoded course IDs or time values.
 
 On a time-validation rejection, the extension retains one automatic retry after the declared remaining time plus a two-second margin. The countdown makes no network polling requests and needs no manual playback instruction. If that attempt fails, the actual error remains visible. Server timing rules and course requirements still determine acceptance.
+
+## Fresh quizzes
+
+Version 2.0.11 accepts the portal's nullable `isLearnerWork` flag only when both attempt dates are also null. This allows fresh quizzes to be read and started normally. A null flag on an existing attempt remains a schema error; completed and active attempts retain their normal checks.
 
 ## Shared answers
 
