@@ -981,6 +981,450 @@
       "answers": [
         "Lập kế hoạch → Triển khai → Đánh giá, cải tiến & trình bày."
       ]
+    },
+    {
+      "question": "Trong \"5 Ý tưởng lớn về AI\", ý tưởng \"Cảm nhận\" (Perception) được mô tả như thế nào?",
+      "options": [
+        "Máy tính tự rút ra quy luật từ dữ liệu khổng lồ",
+        "Máy tính dùng cảm biến (Camera, Micro) để thu thập tín hiệu",
+        "Máy tính giao tiếp thân thiện và trôi chảy với con người",
+        "Máy tính mô hình hóa thế giới thành dữ liệu để lập luận"
+      ],
+      "answers": [
+        "Máy tính dùng cảm biến (Camera, Micro) để thu thập tín hiệu"
+      ]
+    },
+    {
+      "question": "Đặc điểm nào sau đây giúp phân biệt một \"Hệ thống AI\" với một \"Robot công nghiệp\" thông thường?",
+      "options": [
+        "Hệ thống AI có kích thước nhỏ gọn hơn robot công nghiệp",
+        "Hệ thống AI chỉ thực hiện các nhiệm vụ theo lệnh cố định",
+        "Hệ thống AI có khả năng tự thích nghi, học hỏi từ dữ liệu và kinh nghiệm",
+        "Hệ thống AI không cần sử dụng các thuật toán máy tính"
+      ],
+      "answers": [
+        "Hệ thống AI có khả năng tự thích nghi, học hỏi từ dữ liệu và kinh nghiệm"
+      ]
+    },
+    {
+      "question": "Theo John McCarthy (1955), Trí tuệ nhân tạo (AI) được định nghĩa là gì?",
+      "options": [
+        "Khoa học và kỹ thuật chế tạo máy móc thông minh",
+        "Kỹ thuật lập trình các robot công nghiệp theo lệnh cố định",
+        "Quá trình chế tạo máy tính có tốc độ xử lý nhanh nhất thế giới",
+        "Công nghệ sản xuất các cảm biến camera và micro"
+      ],
+      "answers": [
+        "Khoa học và kỹ thuật chế tạo máy móc thông minh"
+      ]
+    },
+    {
+      "question": "Ý tưởng nào được coi là \"Trái tim\" của AI, nơi máy tính học từ dữ liệu để đưa ra dự đoán và phân loại?",
+      "options": [
+        "Tương tác tự nhiên",
+        "Tác động xã hội",
+        "Biểu diễn & Suy luận",
+        "Học tập (Learning)"
+      ],
+      "answers": [
+        "Học tập (Learning)"
+      ]
+    },
+    {
+      "question": "Nội dung nào sau đây thuộc nguyên tắc \"Thống nhất định hướng - Linh hoạt thực hiện\" trong giáo dục AI?",
+      "options": [
+        "Áp dụng một giáo án cố định cho toàn quốc",
+        "Linh hoạt theo điều kiện thực tiễn địa phương và không gây quá tải",
+        "Chỉ tập trung triển khai tại các nhà trường ở thành phố lớn",
+        "Ưu tiên các phần mềm có thu phí bản quyền cao"
+      ],
+      "answers": [
+        "Linh hoạt theo điều kiện thực tiễn địa phương và không gây quá tải"
+      ]
+    },
+    {
+      "question": "Theo quan điểm của UNESCO, trọng tâm hàng đầu trong phát triển và ứng dụng AI là gì?",
+      "options": [
+        "Nhân quyền và nhân phẩm",
+        "Tối ưu hóa lợi nhuận của doanh nghiệp",
+        "Thay thế hoàn toàn sự giám sát của con người",
+        "Ưu tiên phát triển kỹ thuật phần cứng"
+      ],
+      "answers": [
+        "Nhân quyền và nhân phẩm"
+      ]
+    },
+    {
+      "question": "Trong 4 trụ cột của Khung nội dung 2422, trụ cột NLb tập trung vào nội dung gì?",
+      "options": [
+        "Tư duy lấy con người làm trung tâm",
+        "Kỹ thuật và ứng dụng AI thực tiễn",
+        "Thiết kế hệ thống AI và tư duy kiến tạo",
+        "Đạo đức AI và trách nhiệm xã hội"
+      ],
+      "answers": [
+        "Đạo đức AI và trách nhiệm xã hội"
+      ]
+    },
+    {
+      "question": "Theo định hướng chiến lược của Việt Nam (Thông tư 02/2025), AI được xác định là miền năng lực số thứ mấy?",
+      "options": [
+        "Miền năng lực số thứ 4",
+        "Miền năng lực số thứ 5",
+        "Miền năng lực số thứ 6",
+        "Miền năng lực số thứ 7"
+      ],
+      "answers": [
+        "Miền năng lực số thứ 6"
+      ]
+    },
+    {
+      "question": "Theo UNESCO, nguyên tắc quan trọng khi phát triển và sử dụng AI là gì?",
+      "options": [
+        "AI phải lấy con người làm trung tâm.",
+        "AI cần ưu tiên tối đa hiệu quả kinh tế.",
+        "AI cần hoạt động hoàn toàn tự động.",
+        "AI cần thay thế các quyết định của con người."
+      ],
+      "answers": [
+        "AI phải lấy con người làm trung tâm."
+      ]
+    },
+    {
+      "question": "Mục tiêu của giáo dục AI trong trường phổ thông là gì?",
+      "options": [
+        "Đào tạo học sinh trở thành lập trình viên AI từ sớm.",
+        "Giúp học sinh hiểu, sử dụng và ứng xử có trách nhiệm với AI.",
+        "Thay thế hoàn toàn các môn học hiện hành.",
+        "Chỉ phục vụ các cuộc thi công nghệ."
+      ],
+      "answers": [
+        "Giúp học sinh hiểu, sử dụng và ứng xử có trách nhiệm với AI."
+      ]
+    },
+    {
+      "question": "Ý nghĩa của việc đưa năng lực AI vào Khung năng lực số cho người học là gì?",
+      "options": [
+        "AI trở thành môn học bắt buộc ở tất cả các cấp học.",
+        "AI được xác định là một năng lực quan trọng mà học sinh cần hình thành và phát triển.",
+        "AI chỉ dành cho học sinh yêu thích công nghệ.",
+        "AI thay thế hoàn toàn các năng lực số khác."
+      ],
+      "answers": [
+        "AI được xác định là một năng lực quan trọng mà học sinh cần hình thành và phát triển."
+      ]
+    },
+    {
+      "question": "Phát biểu nào sau đây phù hợp nhất với định hướng giáo dục AI ở Việt Nam?",
+      "options": [
+        "Giáo dục AI là hoạt động riêng lẻ của môn Tin học.",
+        "Giáo dục AI chỉ dành cho học sinh THPT.",
+        "Giáo dục AI gắn với chuyển đổi số, đổi mới giáo dục và phát triển năng lực số cho người học.",
+        "Giáo dục AI chỉ tập trung vào việc sử dụng các công cụ AI tạo sinh."
+      ],
+      "answers": [
+        "Giáo dục AI gắn với chuyển đổi số, đổi mới giáo dục và phát triển năng lực số cho người học."
+      ]
+    },
+    {
+      "question": "Theo UNICEF, khi triển khai AI trong giáo dục cần đặc biệt quan tâm đến nội dung nào?",
+      "options": [
+        "Tăng thời lượng sử dụng thiết bị số trong học tập.",
+        "Quyền trẻ em, an toàn và quyền riêng tư.",
+        "Đào tạo học sinh trở thành chuyên gia AI từ sớm.",
+        "Nâng cao khả năng sử dụng công cụ AI của học sinh."
+      ],
+      "answers": [
+        "Quyền trẻ em, an toàn và quyền riêng tư."
+      ]
+    },
+    {
+      "question": "Nội dung nào phản ánh rõ nhất vai trò của trụ cột \"Đạo đức AI\"?",
+      "options": [
+        "Tìm hiểu các thiết bị phần cứng của máy tính.",
+        "Thiết kế giao diện phần mềm học tập.",
+        "Nhận thức về quyền riêng tư, trách nhiệm và tác động xã hội của AI.",
+        "Cài đặt và cấu hình hệ điều hành."
+      ],
+      "answers": [
+        "Nhận thức về quyền riêng tư, trách nhiệm và tác động xã hội của AI."
+      ]
+    },
+    {
+      "question": "Nội dung nào sau đây KHÔNG thuộc các trụ cột năng lực AI trong Quyết định 3439?",
+      "options": [
+        "Con người và AI.",
+        "Đạo đức AI.",
+        "Kỹ thuật và ứng dụng AI.",
+        "Năng lực truyền thông số."
+      ],
+      "answers": [
+        "Năng lực truyền thông số."
+      ]
+    },
+    {
+      "question": "Thông điệp cốt lõi của Quyết định 2422 là gì?",
+      "options": [
+        "Học sinh cần sử dụng càng nhiều công cụ AI càng tốt.",
+        "Giáo dục AI nhằm đào tạo chuyên gia AI từ sớm.",
+        "Giáo dục AI hướng tới giúp học sinh hiểu, sử dụng và làm chủ công nghệ một cách có trách nhiệm.",
+        "AI sẽ thay thế phần lớn vai trò của giáo viên trong tương lai."
+      ],
+      "answers": [
+        "Giáo dục AI hướng tới giúp học sinh hiểu, sử dụng và làm chủ công nghệ một cách có trách nhiệm."
+      ]
+    },
+    {
+      "question": "Ở cấp Tiểu học, trọng tâm của giáo dục AI là gì?",
+      "options": [
+        "Thiết kế và xây dựng hệ thống AI.",
+        "Lập trình các mô hình học máy phức tạp.",
+        "Làm quen với AI thông qua các trải nghiệm gần gũi trong cuộc sống.",
+        "Phân tích dữ liệu lớn bằng các công cụ AI."
+      ],
+      "answers": [
+        "Làm quen với AI thông qua các trải nghiệm gần gũi trong cuộc sống."
+      ]
+    },
+    {
+      "question": "Đâu là một trong những hình thức triển khai giáo dục AI trong nhà trường?",
+      "options": [
+        "Chỉ triển khai thông qua các khóa học trực tuyến.",
+        "Tích hợp nội dung AI trong môn học và hoạt động giáo dục phù hợp.",
+        "Chỉ triển khai tại các trường chuyên về công nghệ.",
+        "Chỉ tổ chức các cuộc thi về AI."
+      ],
+      "answers": [
+        "Tích hợp nội dung AI trong môn học và hoạt động giáo dục phù hợp."
+      ]
+    },
+    {
+      "question": "Trong bối cảnh giáo dục AI, vai trò quan trọng nhất của giáo viên là gì?",
+      "options": [
+        "Định hướng, hỗ trợ và giúp học sinh sử dụng AI hiệu quả, an toàn và có trách nhiệm.",
+        "Hướng dẫn học sinh sử dụng các công cụ AI mà không cần đánh giá kết quả.",
+        "Giới thiệu càng nhiều công cụ AI càng tốt cho học sinh.",
+        "Thực hiện thay AI các nhiệm vụ giảng dạy."
+      ],
+      "answers": [
+        "Định hướng, hỗ trợ và giúp học sinh sử dụng AI hiệu quả, an toàn và có trách nhiệm."
+      ]
+    },
+    {
+      "question": "Theo định hướng triển khai giáo dục AI trong trường phổ thông, phát biểu nào sau đây đúng?",
+      "options": [
+        "Giáo dục AI là một môn học bắt buộc mới ở tất cả các cấp học.",
+        "Giáo dục AI được triển khai linh hoạt thông qua các hoạt động giáo dục hiện có.",
+        "Giáo dục AI chỉ được triển khai trong môn Tin học.",
+        "Giáo dục AI chỉ phù hợp với học sinh THPT."
+      ],
+      "answers": [
+        "Giáo dục AI được triển khai linh hoạt thông qua các hoạt động giáo dục hiện có."
+      ]
+    },
+    {
+      "question": "Vì sao giáo dục AI cần chú trọng đến vấn đề an toàn và đạo đức?",
+      "options": [
+        "Vì AI luôn đưa ra kết quả chính xác.",
+        "Vì AI sẽ thay thế hoàn toàn giáo viên trong tương lai.",
+        "Vì AI chỉ phù hợp với người trưởng thành.",
+        "Vì AI có thể tạo ra thông tin sai lệch hoặc ảnh hưởng đến quyền riêng tư."
+      ],
+      "answers": [
+        "Vì AI có thể tạo ra thông tin sai lệch hoặc ảnh hưởng đến quyền riêng tư."
+      ]
+    },
+    {
+      "question": "Khi triển khai giáo dục AI ở các cấp học, nguyên tắc quan trọng là gì?",
+      "options": [
+        "Chỉ triển khai ở những trường có điều kiện công nghệ hiện đại.",
+        "Phù hợp với đặc điểm nhận thức và khả năng của từng cấp học.",
+        "Dạy cùng một nội dung cho tất cả học sinh.",
+        "Tập trung chủ yếu vào kỹ thuật lập trình AI."
+      ],
+      "answers": [
+        "Phù hợp với đặc điểm nhận thức và khả năng của từng cấp học."
+      ]
+    },
+    {
+      "question": "Nhược điểm lớn nhất khi lồng ghép AI vào các môn học khác là gì?",
+      "options": [
+        "Tốn quá nhiều kinh phí đầu tư hạ tầng.",
+        "Làm học sinh cảm thấy quá tải kiến thức.",
+        "Không thể đánh giá được năng lực học sinh.",
+        "Làm nội dung AI bị rời rạc, thiếu hệ thống."
+      ],
+      "answers": [
+        "Làm nội dung AI bị rời rạc, thiếu hệ thống."
+      ]
+    },
+    {
+      "question": "Nguyên tắc cốt lõi “Con người làm trung tâm” trong tích hợp AI có nghĩa là gì?",
+      "options": [
+        "Sử dụng AI để thay đổi hoàn toàn chương trình giáo dục phổ thông.",
+        "Con người phải chủ động, đánh giá và chịu trách nhiệm với AI.",
+        "Để AI thay thế hoàn toàn giáo viên trong việc giảng dạy.",
+        "Tập trung dạy các thuật toán AI chuyên sâu cho học sinh."
+      ],
+      "answers": [
+        "Con người phải chủ động, đánh giá và chịu trách nhiệm với AI."
+      ]
+    },
+    {
+      "question": "Theo Khung nội dung AI, chủ đề “Tư duy lấy con người làm trung tâm” ở lớp 10 tập trung vào điều gì?",
+      "options": [
+        "Lịch sử hình thành của trí tuệ nhân tạo.",
+        "Các thuật toán học máy phức tạp.",
+        "Cách lập trình chatbot.",
+        "Tính chủ động của con người và AI vì sự tiến bộ của con người."
+      ],
+      "answers": [
+        "Tính chủ động của con người và AI vì sự tiến bộ của con người."
+      ]
+    },
+    {
+      "question": "Vai trò của môn Tin học trong việc tích hợp AI là gì?",
+      "options": [
+        "Không có vai trò cụ thể trong kế hoạch tích hợp.",
+        "Là môn học duy nhất được dạy về AI.",
+        "Chỉ hỗ trợ cài đặt phần mềm cho các môn học khác.",
+        "Đóng vai trò nòng cốt về nền tảng kỹ thuật và nguyên lý hoạt động."
+      ],
+      "answers": [
+        "Đóng vai trò nòng cốt về nền tảng kỹ thuật và nguyên lý hoạt động."
+      ]
+    },
+    {
+      "question": "Hình thức triển khai giáo dục AI nào được ưu tiên hàng đầu trong kế hoạch thí điểm?",
+      "options": [
+        "Câu lạc bộ ngoại khóa.",
+        "Dạy học tăng cường.",
+        "Chuyên đề học tập độc lập.",
+        "Lồng ghép trong các môn học và hoạt động giáo dục."
+      ],
+      "answers": [
+        "Lồng ghép trong các môn học và hoạt động giáo dục."
+      ]
+    },
+    {
+      "question": "Căn cứ pháp lý nào quy định Khung nội dung thí điểm Giáo dục AI cho học sinh phổ thông?",
+      "options": [
+        "Quyết định 2422/QĐ-BGDĐT.",
+        "Thông tư 32/2018/TT-BGDĐT.",
+        "Công văn 5512/BGDĐT-GDTrH.",
+        "Nghị quyết 29-NQ/TW."
+      ],
+      "answers": [
+        "Quyết định 2422/QĐ-BGDĐT."
+      ]
+    },
+    {
+      "question": "Quy trình xây dựng kế hoạch tích hợp AI vào môn học gồm bao nhiêu bước?",
+      "options": [
+        "4 bước.",
+        "5 bước.",
+        "3 bước.",
+        "2 bước."
+      ],
+      "answers": [
+        "3 bước."
+      ]
+    },
+    {
+      "question": "Tại sao cần xác định “Mục tiêu chung” sau khi tích hợp?",
+      "options": [
+        "Để thay thế hoàn toàn mục tiêu môn học chính.",
+        "Để tăng số lượng yêu cầu cần đạt trong mỗi bài học.",
+        "Để đảm bảo sự hài hòa, hữu cơ giữa mục tiêu môn học và nội dung AI.",
+        "Để báo cáo với cấp quản lý về việc có sử dụng công nghệ."
+      ],
+      "answers": [
+        "Để đảm bảo sự hài hòa, hữu cơ giữa mục tiêu môn học và nội dung AI."
+      ]
+    },
+    {
+      "question": "Hoạt động gợi ý nào được đưa ra khi tích hợp công nghệ Deepfake vào bài học “Hiện thực và nhận thức lịch sử”?",
+      "options": [
+        "Thảo luận về video giả mạo nhân vật lịch sử để rèn kĩ năng phản biện sử liệu.",
+        "Lập trình một ứng dụng tạo ảnh.",
+        "Yêu cầu AI tóm tắt sự kiện.",
+        "Viết báo cáo về lịch sử công nghệ."
+      ],
+      "answers": [
+        "Thảo luận về video giả mạo nhân vật lịch sử để rèn kĩ năng phản biện sử liệu."
+      ]
+    },
+    {
+      "question": "Trong ví dụ tích hợp bài 1 Lịch sử lớp 10, nội dung AI nào được lựa chọn (mã địa chỉ)?",
+      "options": [
+        "10.A1.2.",
+        "10.C2.1.",
+        "10.B3.1.",
+        "10.C3.2."
+      ],
+      "answers": [
+        "10.B3.1."
+      ]
+    },
+    {
+      "question": "Kết quả đầu ra của Prompt yêu cầu trình bày dưới dạng nào?",
+      "options": [
+        "Một bảng gồm các cột (Chủ đề, Tên bài, Mục tiêu Lịch sử, Mục tiêu AI, Mục tiêu chung, Gợi ý hoạt động).",
+        "Một danh sách các câu hỏi trắc nghiệm.",
+        "Một sơ đồ tư duy.",
+        "Một bài văn tóm tắt."
+      ],
+      "answers": [
+        "Một bảng gồm các cột (Chủ đề, Tên bài, Mục tiêu Lịch sử, Mục tiêu AI, Mục tiêu chung, Gợi ý hoạt động)."
+      ]
+    },
+    {
+      "question": "Cấu trúc của một Prompt hoàn thiện để xây dựng KHGD tích hợp gồm những thành phần nào?",
+      "options": [
+        "Link tài liệu và yêu cầu tóm tắt.",
+        "Câu hỏi và Câu trả lời.",
+        "Đầu vào (Vai trò, Dữ liệu), Xử lý (Các bước thực hiện), Đầu ra (Định dạng).",
+        "Tên bài học và Danh sách học sinh."
+      ],
+      "answers": [
+        "Đầu vào (Vai trò, Dữ liệu), Xử lý (Các bước thực hiện), Đầu ra (Định dạng)."
+      ]
+    },
+    {
+      "question": "Mã “10.A2.1” trong Khung 2422 được hiểu như thế nào?",
+      "options": [
+        "Phiên bản 10.1 của ứng dụng A2.",
+        "Chủ đề A lớp 10, nhiệm vụ 21.",
+        "Nội dung thứ 1 của chủ đề A2 lớp 10.",
+        "Bài 10, phần A2, mục 1."
+      ],
+      "answers": [
+        "Nội dung thứ 1 của chủ đề A2 lớp 10."
+      ]
+    },
+    {
+      "question": "Bước “Ghép nối nội dung AI” trong quy trình xử lý yêu cầu tìm kiếm nội dung AI ở những chủ đề nào?",
+      "options": [
+        "Chỉ chủ đề D về ứng dụng thực tiễn.",
+        "Mọi chủ đề có trong Khung 3439.",
+        "Chủ đề A (Tư duy lấy con người làm trung tâm) hoặc chủ đề B (Đạo đức AI).",
+        "Chỉ chủ đề C về kỹ thuật."
+      ],
+      "answers": [
+        "Chủ đề A (Tư duy lấy con người làm trung tâm) hoặc chủ đề B (Đạo đức AI)."
+      ]
+    },
+    {
+      "question": "Trong phần “Đầu vào” của Prompt, giáo viên cần cung cấp dữ liệu gì?",
+      "options": [
+        "Điểm số của học sinh năm trước.",
+        "Danh sách các thiết bị trong phòng máy.",
+        "SGK môn học và Khung nội dung AI (3439).",
+        "Thông tin về các phần mềm AI mới nhất."
+      ],
+      "answers": [
+        "SGK môn học và Khung nội dung AI (3439)."
+      ]
     }
   ],
   "note": "Existing inferred answers; not all verified against portal grading."
