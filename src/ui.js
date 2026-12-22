@@ -1,6 +1,7 @@
 import { AI_PROMPT, MAX_FILE_BYTES, isValidRepository, entriesOf } from "./exchange.js";
 
 function rowTone(status) {
+  if (/percentage sync blocked/u.test(status)) return "warn";
   if (/^(100%|Complete|Already complete|Passed|\d+\/\d+ answers)/u.test(status)) return "ok";
   if (/^(Portal error|Stopped|Questions changed|Submission|Completion|Portal rejected)/u.test(status)) return "err";
   if (/^(Blocked|Not open|Not started|Deadline|Enrollment|Locked|Portal requirement|Needs|Not passed|Failed|Unsupported)/u.test(status)) return "warn";
@@ -27,6 +28,7 @@ export function mountUI(root, command, { injected = false } = {}) {
           ${injected ? '<button class="close" type="button" aria-label="Close panel">×</button>' : ""}
         </div>
       </header>
+      <p class="build-info hint"></p>
       <label class="field">Course<select class="courses"><option value="">Open a course page first</option></select></label>
       <div class="course-meta"><span class="hint">Courses found on this page</span><button class="refresh text-button" type="button">Refresh list</button></div>
       <div class="progress" hidden><span></span></div><p class="percent"></p>
@@ -262,12 +264,15 @@ export function mountUI(root, command, { injected = false } = {}) {
       select.replaceChildren(...(options.length ? options : [{ id: "", title: "Open a course page first" }]).map(course => {
         const option = document.createElement("option");
         option.value = course.id;
-        option.textContent = course.title;
+        option.textContent = course.id ? `#${course.id} · ${course.title}` : course.title;
         return option;
       }));
       select.dataset.signature = signature;
     }
     select.value = state.selected ?? "";
+    const version = chrome.runtime.getManifest?.().version ?? "unknown";
+    const differentPage = state.pageCourseId && state.selected && state.pageCourseId !== state.selected;
+    $(".build-info").textContent = `v${version}${state.selected ? ` · selected course #${state.selected}` : ""}${differentPage ? ` · this tab shows course #${state.pageCourseId}` : ""}`;
     select.disabled = Boolean(state.busy);
     shell.querySelectorAll("[data-action], .import, .export").forEach(button => {
       button.disabled = Boolean(state.busy) || !state.selected;

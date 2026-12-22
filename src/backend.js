@@ -567,6 +567,7 @@ export function createBackend({ courseId = COURSE_ID, fetchImpl = fetch, storage
   }
 
   async function finishVideo(id, signal) {
+    const startedAt = performance.now();
     const initial = await readLesson(id, signal);
     if (initial.type !== "video") throw new BackendError("unsupported");
     if (initial.blocked) throw new BackendError("locked", conditionList(initial.conditions));
@@ -606,7 +607,12 @@ export function createBackend({ courseId = COURSE_ID, fetchImpl = fetch, storage
     }
     if (!complete) {
       const error = progressError ?? errors.at(-1);
-      throw new BackendError(error?.kind ?? "server", [], `basic=${basicOutcome}; status=${statusOutcome}; ${error?.detail || "video completion not confirmed"}`);
+      const failure = new BackendError(error?.kind ?? "server", [], `basic=${basicOutcome}; status=${statusOutcome}; ${error?.detail || "video completion not confirmed"}`);
+      if (progressError?.kind === "participation" && Number.isFinite(initial.requiredSeconds) && initial.requiredSeconds > 0 &&
+          Number.isFinite(initial.learnedSeconds) && initial.learnedSeconds < initial.requiredSeconds) {
+        failure.retryAfterMs = Math.max(0, (initial.requiredSeconds - initial.learnedSeconds) * 1000 - (performance.now() - startedAt)) + 2000;
+      }
+      throw failure;
     }
     return { complete: true, progress, progressError: progressError ? { kind: progressError.kind, detail: progressError.detail } : null };
   }

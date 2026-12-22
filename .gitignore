@@ -5,3 +5,4 @@ BDHV-backend-extension/
 extension/
 *.zip
 .env*
+BDHV-autocomplete-github*/

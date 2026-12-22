@@ -11,6 +11,7 @@ import {
 } from "./exchange.js";
 import { mountUI } from "./ui.js";
 import { describeBlock } from "./conditions.js";
+import { waitForRetry } from "./timing.js";
 
 const COURSE_LINK_SELECTOR = 'a[href*="/detail-course/"], a[href*="/course/detail/"]';
 const COURSE_URL_PATTERN = /^\/(?:(?:edu\/)?students\/detail-course|(?:edu\/)?course\/detail)\/([1-9]\d*)\/?$/u;
@@ -59,7 +60,7 @@ export function startDashboard() {
   let notify = () => {};
   const send = (type, data = {}) => chrome.runtime.sendMessage({ type: `dashboard:${type}`, courseId: selected, ...data });
   const publish = () => { notify(state); };
-  const update = patch => { state = { ...state, ...patch }; publish(); };
+  const update = patch => { state = { ...state, ...patch, pageCourseId: parseCourseId(location.href, location.origin) }; publish(); };
   const apiFor = id => createBackend({ courseId: id, beforeWrite: async () => {
     if (controller?.signal.aborted) throw new DOMException("Cancelled", "AbortError");
   } });
@@ -240,7 +241,16 @@ export function startDashboard() {
             if (completing) {
               if (lesson.complete) { finish("Already complete"); return; }
               mark("Requesting lesson completion");
-              const result = await api.finishVideo(activity.id, signal);
+              let result;
+              try { result = await api.finishVideo(activity.id, signal); }
+              catch (error) {
+                if (!(error instanceof BackendError) || error.kind !== "participation" || !(error.retryAfterMs > 0)) throw error;
+                await waitForRetry(error.retryAfterMs, signal, remaining => {
+                  mark(`Server timing gate · auto-send in ${formatDuration(remaining / 1000)}`);
+                });
+                mark("Retrying after server timing window");
+                result = await api.finishVideo(activity.id, signal);
+              }
               if (!result.complete) throw new Error("Video completion was not confirmed.");
               confirmed.add(activity.id);
               finish(result.progress ? "100% · Complete"

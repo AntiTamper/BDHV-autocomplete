@@ -90,7 +90,8 @@ test('status completion is still attempted after basic and progress rejection', 
 test('all-route rejection never reports success and no mutation is retried', async () => {
   const { api, writes } = completionScenario({ basic: false, status: false });
   await assert.rejects(api.finishVideo(syntheticIds.video), error => error.kind === 'participation' &&
-    error.detail.includes('basic=rejected') && error.detail.includes('status=rejected'));
+    error.detail.includes('basic=rejected') && error.detail.includes('status=rejected') &&
+    error.retryAfterMs > 0 && error.retryAfterMs <= 362000);
   assert.equal(writes.length, 3);
   assert.equal(new Set(writes.map(x => x.path)).size, 3);
   const locked = completionScenario({ blocked: true });

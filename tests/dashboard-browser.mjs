@@ -99,7 +99,7 @@ try {
     if (rejectVideoProgress && path.endsWith('/update-course-content-user')) {
       writes.push({ path, body });
       assert.equal(body.completeRatio, 100);
-      assert.equal(body.allTimeLearned, 30);
+      assert.equal(body.allTimeLearned, rejectVideoCompletion ? 1 : 30);
       return route.fulfill({ status: 400, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': origin }, body: JSON.stringify({ code: 400, data: false, errors: [{ location: 'TimeLearned', message: 'USR_ValueInvalid' }] }) });
     }
     active++;
@@ -164,7 +164,7 @@ try {
       } else if (id >= 2141 && id <= 2144) {
         data = { courseContentId: id, id: id + 1000, contentArchiveTypeId: id === 2141 ? 4 : 10, isComplete: completed214.has(id), statusName: completed214.has(id) ? 'CourseService.LearnerCompleted' : 'CourseService.LearnerStudying', timeLearned: ratio214.has(id) ? 120 : null, time: 120, completeRatio: ratio214.has(id) ? 100 : null };
       } else {
-        data = { courseContentId: id, id: id + 1000, contentArchiveTypeId: videos.includes(id) ? 4 : 10, isComplete: completed.has(id), statusName: completed.has(id) ? 'CourseService.LearnerCompleted' : 'CourseService.LearnerStudying', timeLearned: ratio.has(id) ? 30 : 0, time: 42, minuteOfLearn: 30, completeRatio: ratio.has(id) ? 100 : 8 };
+        data = { courseContentId: id, id: id + 1000, contentArchiveTypeId: videos.includes(id) ? 4 : 10, isComplete: completed.has(id), statusName: completed.has(id) ? 'CourseService.LearnerCompleted' : 'CourseService.LearnerStudying', timeLearned: ratio.has(id) ? 30 : 0, time: 42, minuteOfLearn: rejectVideoCompletion ? 1 : 30, completeRatio: ratio.has(id) ? 100 : 8 };
       }
     } else if (path.endsWith('/update-course-content-user')) {
       writes.push({ path, body });
@@ -423,9 +423,9 @@ try {
   assert.equal(completed.size, 0);
   assert.ok(allRejectedState.rows.some(row => row.status.startsWith('Portal error: participation')));
   const allRejectedWrites = writes.slice(allRejectedStart);
-  assert.equal(allRejectedWrites.filter(x => x.path.endsWith('/set-complete-course-content-basic')).length, 1);
-  assert.equal(allRejectedWrites.filter(x => x.path.endsWith('/update-course-content-user')).length, 1);
-  assert.equal(allRejectedWrites.filter(x => x.path.endsWith('/update-status-complete')).length, 1);
+  assert.equal(allRejectedWrites.filter(x => x.path.endsWith('/set-complete-course-content-basic')).length, 2);
+  assert.equal(allRejectedWrites.filter(x => x.path.endsWith('/update-course-content-user')).length, 2);
+  assert.equal(allRejectedWrites.filter(x => x.path.endsWith('/update-status-complete')).length, 2);
   rejectVideoCompletion = false;
   rejectVideoProgress = false;
 
@@ -540,6 +540,7 @@ try {
     const mockState = {
       courses: [{ id: 341, title: 'Course 341 (Completed)' }, { id: 214, title: 'Course 214 (Fresh)' }],
       selected: 341,
+      pageCourseId: 214,
       busy: false,
       percent: 100,
       status: 'Finished: 3/3 checked, 0 blocked, 0 errors · 0.4s. Grabbed 2 completed questions.',
@@ -565,11 +566,15 @@ try {
     render(mockState); // simulate 1s poll with unchanged remote status
     window.__ui = { root, render, mockState, lastCmd: () => lastCmd };
     return {
+      buildInfo: root.querySelector('.build-info').textContent,
       bannerVisible: !root.querySelector('.export-banner').hidden,
       bannerText: root.querySelector('.export-banner-text').textContent,
       statusSurvivedPoll: root.querySelector('.status').textContent,
     };
   });
+  assert.match(uiCheck.buildInfo, /v2\./);
+  assert.match(uiCheck.buildInfo, /selected course #341/);
+  assert.match(uiCheck.buildInfo, /this tab shows course #214/);
   assert.equal(uiCheck.bannerVisible, true);
   assert.match(uiCheck.bannerText, /All 2 found questions are from quizzes you already finished/);
   assert.match(uiCheck.statusSurvivedPoll, /Choose above whether to include already-finished/);
