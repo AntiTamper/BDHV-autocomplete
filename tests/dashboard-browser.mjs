@@ -99,7 +99,7 @@ try {
     if (rejectVideoProgress && path.endsWith('/update-course-content-user')) {
       writes.push({ path, body });
       assert.equal(body.completeRatio, 100);
-      assert.equal(body.allTimeLearned, rejectVideoCompletion ? 1 : 30);
+      assert.equal(body.allTimeLearned, 0);
       return route.fulfill({ status: 400, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': origin }, body: JSON.stringify({ code: 400, data: false, errors: [{ location: 'TimeLearned', message: 'USR_ValueInvalid' }] }) });
     }
     active++;
@@ -171,11 +171,11 @@ try {
       const lessonId = body.id - 1000;
       if (lessonId === 2141) {
         assert.equal(body.completeRatio, 100);
-        assert.equal(body.allTimeLearned, 120);
+        assert.equal(body.allTimeLearned, 0);
         ratio214.add(2141);
       } else {
         assert.equal(body.completeRatio, 100);
-        assert.equal(body.allTimeLearned, 30);
+        assert.equal(body.allTimeLearned, 0);
         ratio.add(lessonId);
       }
       data = true;
@@ -356,9 +356,18 @@ try {
   const quizState = await waitDone();
   assert.equal(quizState.rows.filter(x => x.status === 'Passed').length, 3, JSON.stringify(quizState));
   // Already-completed videos must be skipped with 'Already complete' and ZERO redundant video writes!
-  assert.equal(quizState.rows.filter(x => x.status === 'Already complete').length, 4, JSON.stringify(quizState));
+  assert.equal(quizState.rows.filter(x => x.status === 'Already complete').length, 0, JSON.stringify(quizState));
   assert.equal(writes.slice(beforeQuizCompleteWrites).filter(x => x.path.endsWith('/update-course-content-user') || x.path.endsWith('/update-status-complete')).length, 0);
   assert.equal(completed.size, 7);
+
+  assert.equal(quizState.rows.length, 3, 'Complete quizzes must show only quizzes');
+  assert.equal(videoState.rows.length, 4, 'Complete videos must show only videos');
+  completed.clear(); ratio.clear(); peak = 0;
+  await command({ action: 'complete-all', inOrder: false });
+  const concurrentAll = await waitDone();
+  assert.equal(completed.size, 7);
+  assert.match(concurrentAll.status, /^Course complete/);
+  assert.ok(peak > 1 && peak <= 7, `Complete all concurrency: ${peak}`);
 
   sequential = true; completed.clear(); ratio.clear();
   const beforeScanWrites = writes.length;
@@ -366,13 +375,13 @@ try {
   const scanState = await waitDone();
   assert.equal(writes.length, beforeScanWrites, 'Scan must be read-only');
   assert.equal(scanState.rows.filter(x => x.status.startsWith('Blocked')).length, 3);
-  await command({ action: 'complete-video' });
+  await command({ action: 'complete-all' });
   const orderedState = await waitDone();
   assert.equal(completed.size, 7, JSON.stringify(orderedState));
   assert.equal(orderedState.rows.filter(x => x.status === '100% · Complete').length, 4);
 
   deadline = true; completed.clear(); ratio.clear();
-  await command({ action: 'complete-video' });
+  await command({ action: 'complete-all' });
   const deadlineState = await waitDone();
   assert.equal(completed.size, 6, JSON.stringify(deadlineState));
   assert.ok(deadlineState.rows.some(x => x.status.startsWith('Deadline passed')));
@@ -380,12 +389,12 @@ try {
 
   sequential = false; deadline = false; alternating = true; completed.clear(); ratio.clear();
   const chainWrites = writes.length;
-  await command({ action: 'complete-video' });
+  await command({ action: 'complete-all' });
   const alternatingState = await waitDone();
   assert.equal(completed.size, 7, JSON.stringify(alternatingState));
   assert.match(alternatingState.status, /^Course complete/);
   const acceptedOrder = writes.slice(chainWrites)
-    .filter(x => x.path.endsWith('/set-complete-course-content-basic') || x.path.endsWith('/set-answer-question'))
+    .filter(x => x.path.endsWith('/update-status-complete') || x.path.endsWith('/set-answer-question'))
     .map(x => x.body.courseContentId ?? x.body.CourseContentId ?? x.body.id - 1000);
   assert.deepEqual(acceptedOrder, chain, 'Video and quiz dependencies must alternate in server-confirmed order');
 
@@ -393,7 +402,7 @@ try {
   for (const quiz of exported.quizzes) for (const q of quiz.questions) q.answers = [];
   await command({ action: 'import', file: exported });
   const stoppedWrites = writes.length;
-  await command({ action: 'complete-quiz' });
+  await command({ action: 'complete-all' });
   const missingState = await waitDone();
   assert.equal(completed.size, 1, JSON.stringify(missingState));
   assert.ok(missingState.rows.some(x => x.status.startsWith('Needs answers')));
@@ -404,21 +413,21 @@ try {
   rejectVideoProgress = true;
   completed.clear(); ratio.clear();
   const beforeRejectedWrites = writes.length;
-  await command({ action: 'complete-video', inOrder: true });
+  await command({ action: 'complete-all', inOrder: true });
   const rejectedState = await waitDone();
   assert.match(rejectedState.status, /^Stopped/);
   assert.ok(rejectedState.rows.some(row => row.status.includes('TimeLearned:USR_ValueInvalid')), JSON.stringify(rejectedState));
   assert.ok(rejectedState.rows.every(row => !/Watching|keep this video playing/.test(row.status)));
   const rejectedWrites = writes.slice(beforeRejectedWrites);
   assert.equal(rejectedWrites.filter(x => x.path.endsWith('/update-course-content-user')).length, 1);
-  assert.equal(rejectedWrites.filter(x => x.path.endsWith('/update-status-complete')).length, 0);
+  assert.equal(rejectedWrites.filter(x => x.path.endsWith('/update-status-complete')).length, 1);
   assert.equal(completed.size, 1, 'Basic completion must succeed independently of progress rejection');
   assert.ok(rejectedState.rows.some(row => row.status.startsWith('Complete · percentage sync blocked')));
-  assert.ok(rejectedWrites[0].path.endsWith('/set-complete-course-content-basic'));
-  assert.equal(rejectedWrites[0].body.allTimeLearned, 0, 'Portal button uses recorded time');
+  assert.ok(rejectedWrites[0].path.endsWith('/update-course-content-user'));
+  assert.equal(rejectedWrites[0].body.allTimeLearned, 0, 'v2.0.1 progress uses recorded time');
   rejectVideoCompletion = true; completed.clear(); ratio.clear();
   const allRejectedStart = writes.length;
-  await command({ action: 'complete-video', inOrder: true });
+  await command({ action: 'complete-all', inOrder: true });
   const allRejectedState = await waitDone();
   assert.equal(completed.size, 0);
   assert.ok(allRejectedState.rows.some(row => row.status.startsWith('Portal error: participation')));
@@ -458,7 +467,7 @@ try {
   await command({ action: 'complete-video' });
   const done341 = await waitDone();
   assert.equal(writes.length, before341CompleteWrites, 'Completed course must not perform redundant writes');
-  assert.match(done341.status, /^Course complete/);
+  assert.match(done341.status, /^Videos complete/);
 
   // 4. Course 214 simulation: Brand-new uninitialized quiz, failed retry, 0 retakes left, nullable video fields!
   await command({ action: 'select', courseId: 214 });
@@ -470,8 +479,8 @@ try {
   assert.match(scan214.rows[1].status, /Failed attempt · 1 questions/, JSON.stringify(scan214.rows));
   assert.match(scan214.rows[2].status, /Failed · no retakes left/, JSON.stringify(scan214.rows));
 
-  // Complete quiz on 214: completes video (nullable ratio/time), initializes 2142, retries 2143 once, skips 2144 (0 retakes), stops needing answers!
-  await command({ action: 'complete-quiz' });
+  // Complete all on 214: completes video (nullable ratio/time), initializes 2142, retries 2143 once, skips 2144 (0 retakes), stops needing answers!
+  await command({ action: 'complete-all' });
   const init214 = await waitDone();
   assert.equal(completed214.has(2141), true);
   assert.equal(generated214.has(2142), true);
@@ -498,12 +507,14 @@ try {
   await command({ action: 'import', file: exported });
   // Ensure syllabus order matches chain by verifying inOrder: true runs sequentially (peak <= 1 for in-order pass).
   const inOrderBeforeWrites = writes.length;
-  await command({ action: 'complete-video', inOrder: true });
+  peak = 0;
+  await command({ action: 'complete-all', inOrder: true });
   const inOrderState = await waitDone();
   assert.equal(completed.size, 7, JSON.stringify(inOrderState));
+  assert.equal(peak, 1, 'In order must issue one request at a time');
   assert.match(inOrderState.status, /^Course complete/);
   const inOrderAccepted = writes.slice(inOrderBeforeWrites)
-    .filter(x => x.path.endsWith('/set-complete-course-content-basic') || x.path.endsWith('/set-answer-question'))
+    .filter(x => x.path.endsWith('/update-status-complete') || x.path.endsWith('/set-answer-question'))
     .map(x => x.body.courseContentId ?? x.body.CourseContentId ?? x.body.id - 1000);
   assert.deepEqual(inOrderAccepted, chain, 'Explicit inOrder mode must complete in exact dependency order');
 
@@ -589,8 +600,9 @@ try {
     window.__ui.root.querySelector('.export-all').click();
     await new Promise(r => setTimeout(r, 60));
     window.__ui.render(window.__ui.mockState);
-    // Integrated video button automatically sends inOrder: true without a separate checkbox!
-    window.__ui.root.querySelector('[data-action="complete-video"]').click();
+    // The selected completion mode applies to Complete all and the type-specific buttons.
+    window.__ui.root.querySelector('.run-mode').value = 'in-order';
+    window.__ui.root.querySelector('[data-action="complete-all"]').click();
     await new Promise(r => setTimeout(r, 40));
     return {
       bannerHidden: window.__ui.root.querySelector('.export-banner').hidden,
@@ -600,10 +612,34 @@ try {
   });
   assert.equal(confirmResult.bannerHidden, true);
   assert.equal(confirmResult.hasCheckbox, false);
-  assert.deepEqual(confirmResult.lastCmd, { action: 'complete-video', inOrder: true });
+  assert.deepEqual(confirmResult.lastCmd, { action: 'complete-all', inOrder: true });
+
+  const modeChecks = await uiPreview.evaluate(async () => {
+    const root = window.__ui.root;
+    root.querySelector('.run-mode').value = 'concurrent';
+    root.querySelector('.run-mode').dispatchEvent(new Event('change'));
+    await new Promise(resolve => setTimeout(resolve, 40));
+    root.querySelector('[data-action="complete-all"]').click();
+    await new Promise(resolve => setTimeout(resolve, 40));
+    const all = window.__ui.lastCmd();
+    root.querySelector('[data-action="complete-video"]').click();
+    await new Promise(resolve => setTimeout(resolve, 40));
+    const video = window.__ui.lastCmd();
+    root.querySelector('[data-action="complete-quiz"]').click();
+    await new Promise(resolve => setTimeout(resolve, 40));
+    const quiz = window.__ui.lastCmd();
+    window.__ui.render({ ...window.__ui.mockState, busy: true });
+    const disabled = root.querySelector('.run-mode').disabled && root.querySelector('[data-action="complete-all"]').disabled;
+    return { all, video, quiz, disabled, storedMode: (await chrome.storage.local.get('dashboardRunMode')).dashboardRunMode };
+  });
+  assert.deepEqual(modeChecks.all, { action: 'complete-all', inOrder: false });
+  assert.deepEqual(modeChecks.video, { action: 'complete-video', inOrder: false });
+  assert.deepEqual(modeChecks.quiz, { action: 'complete-quiz', inOrder: false });
+  assert.equal(modeChecks.disabled, true);
+  assert.equal(modeChecks.storedMode, 'concurrent');
 
   assert.deepEqual(errors, []);
-  console.log('PASS: all 3 courses (456, 341 completed-review, 214 fresh-init); adaptive + explicit in-order sequential completion; completed quiz detection via Xem ket qua; completed-export confirmation banner; transient notice persistence; remote-over-bundled precedence; already-complete video skip; uninitialized quiz init; 0-retake handling; dark/light UI; progress rejection does not prevent verified completion; all-route rejection stops; no page errors.');
+  console.log('PASS: all 3 courses (456, 341 completed-review, 214 fresh-init); adaptive + explicit in-order sequential completion; completed quiz detection via Xem ket qua; completed-export confirmation banner; transient notice persistence; remote-over-bundled precedence; already-complete video skip; uninitialized quiz init; 0-retake handling; dark/light UI; Complete all and type scopes; persisted concurrent/in-order mode; progress rejection does not prevent verified completion; all-route rejection stops; no page errors.');
 } finally {
   await context.close();
 }

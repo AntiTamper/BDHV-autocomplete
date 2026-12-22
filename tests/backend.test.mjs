@@ -641,7 +641,7 @@ test('does not write completion for locked or suspended lessons', async () => {
   }
 });
 
-test('updates the video percentage with declared minimum time and verifies stored time', async () => {
+test('updates the video percentage while preserving stored time and verifies progress', async () => {
   const raw = syntheticLessonData(syntheticIds.video, { completeRatio: 12, time: 600, timeLearned: 90 });
   const { backend, calls } = makeBackend([
     jsonResponse(syntheticCourseData()), jsonResponse(raw), jsonResponse(raw),
@@ -651,7 +651,7 @@ test('updates the video percentage with declared minimum time and verifies store
   const write = calls.find(call => methodOf(call) === 'POST');
   assert.equal(write.url.pathname, '/api/learner/update-course-content-user');
   assert.deepEqual(JSON.parse(write.options.body), {
-    id: syntheticIds.video + 100_000, completeRatio: 100, allTimeLearned: 300,
+    id: syntheticIds.video + 100_000, completeRatio: 100, allTimeLearned: 90,
   });
 });
 
@@ -783,7 +783,7 @@ test('handles HTTP 502 non-JSON as server error, nullable video ratio/time, and 
   ]);
   assert.deepEqual(await nullVideoBackend.setVideoProgress(syntheticIds.video), { progress: true });
   const write = nullCalls.find(c => methodOf(c) === 'POST');
-  assert.deepEqual(JSON.parse(write.options.body), { id: syntheticIds.video + 100_000, completeRatio: 100, allTimeLearned: 300 });
+  assert.deepEqual(JSON.parse(write.options.body), { id: syntheticIds.video + 100_000, completeRatio: 100, allTimeLearned: 0 });
 
   const folderCourse = syntheticCourseData();
   folderCourse.contents.unshift({ listCourseContent: null, contentArchiveTypeId: 13, children: null });
@@ -826,5 +826,5 @@ test('completeBasicLesson uses set-complete-course-content-basic and BackendErro
     }), { status: 400 }),
   ]);
   await assert.rejects(participationBackend.setVideoProgress(syntheticIds.video), error =>
-    error.kind === 'participation' && error.detail.includes('TimeLearned:USR_ValueInvalid') && error.detail.includes('[s=240,t=0,d=344,m=240]'));
+    error.kind === 'participation' && error.detail.includes('TimeLearned:USR_ValueInvalid') && error.detail.includes('[s=0,t=0,d=344,m=240]'));
 });

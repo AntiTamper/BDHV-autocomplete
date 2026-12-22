@@ -55,18 +55,6 @@ function record(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
-export function videoCompletionSeconds(data) {
-  for (const field of ["time", "minuteOfLearn", "timeLearned"]) {
-    const value = data?.[field];
-    if (value !== null && value !== undefined && (!Number.isFinite(value) || value < 0)) throw new BackendError("schema");
-  }
-  const duration = data.time > 0 ? data.time : null;
-  const required = data.minuteOfLearn > 0 ? data.minuteOfLearn : null;
-  if (duration !== null && required !== null && required > duration) throw new BackendError("schema", [], "required video time exceeds duration");
-  const target = Math.max(required ?? duration ?? 0, data.timeLearned ?? 0);
-  return duration === null ? target : Math.min(target, duration);
-}
-
 function conditionList(conditions) {
   return (Array.isArray(conditions) ? conditions : []).map(c => ({ message: c.code, location: c.lessonId }));
 }
@@ -547,7 +535,7 @@ export function createBackend({ courseId = COURSE_ID, fetchImpl = fetch, storage
         !Number.isFinite(timeLearned) || timeLearned < 0) {
       throw new BackendError("schema");
     }
-    const learned = videoCompletionSeconds(raw);
+    const learned = Number.isFinite(raw.time) && raw.time >= 0 ? Math.min(timeLearned, raw.time) : timeLearned;
     if (completeRatio >= 100 && timeLearned >= learned) return { progress: true };
     let result;
     try {
@@ -586,12 +574,7 @@ export function createBackend({ courseId = COURSE_ID, fetchImpl = fetch, storage
         return null;
       }
     };
-    // Match the portal button's completion-first sequence. Percentage saves are a separate result.
-    if (!complete) {
-      const basic = await attempt(() => completeBasicLesson(id, signal));
-      complete = basic?.complete === true;
-      basicOutcome = complete ? "complete" : basic ? basic.rejected ? "rejected" : "unconfirmed" : errors.at(-1)?.kind ?? "error";
-    }
+    // Preserve v2.0.1's percentage-first path, then verify completion independently.
     const previousErrorCount = errors.length;
     const progressResult = await attempt(() => setVideoProgress(id, signal));
     progress = progressResult?.progress === true;
@@ -600,6 +583,11 @@ export function createBackend({ courseId = COURSE_ID, fetchImpl = fetch, storage
       const status = await attempt(() => completeLesson(id, signal));
       complete = status?.complete === true;
       statusOutcome = complete ? "complete" : status ? status.rejected ? "rejected" : "unconfirmed" : errors.at(-1)?.kind ?? "error";
+    }
+    if (!complete) {
+      const basic = await attempt(() => completeBasicLesson(id, signal));
+      complete = basic?.complete === true;
+      basicOutcome = complete ? "complete" : basic ? basic.rejected ? "rejected" : "unconfirmed" : errors.at(-1)?.kind ?? "error";
     }
     if (!complete) {
       const fresh = await readCourse(signal);

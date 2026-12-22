@@ -33,16 +33,20 @@ export function mountUI(root, command, { injected = false } = {}) {
       <div class="course-meta"><span class="hint">Courses found on this page</span><button class="refresh text-button" type="button">Refresh list</button></div>
       <div class="progress" hidden><span></span></div><p class="percent"></p>
 
-      <div class="section-title"><h2>Videos &amp; lessons</h2><span>Runs in order</span></div>
+      <label class="field">Completion mode<select class="run-mode"><option value="concurrent">Concurrent</option><option value="in-order">In order</option></select></label>
+      <p class="hint">Concurrent runs up to 4 videos and 3 quizzes. Prerequisite courses switch to in order when required.</p>
+      <button type="button" class="primary complete-all" data-action="complete-all">Complete all · videos and quizzes</button>
+
+      <div class="section-title"><h2>Videos</h2><span>Videos only</span></div>
       <div class="actions">
         <button type="button" data-action="scan-video">Check videos</button>
-        <button type="button" class="primary" data-action="complete-video">Finish videos in order</button>
+        <button type="button" class="primary" data-action="complete-video">Complete videos</button>
       </div>
 
-      <div class="section-title"><h2>Quizzes</h2><span>Auto-checks answers</span></div>
+      <div class="section-title"><h2>Quizzes</h2><span>Quizzes only</span></div>
       <div class="actions">
         <button type="button" data-action="scan-quiz">Check quizzes</button>
-        <button type="button" class="primary" data-action="complete-quiz">Finish quizzes</button>
+        <button type="button" class="primary" data-action="complete-quiz">Complete quizzes</button>
       </div>
       <div class="actions">
         <button type="button" class="export">Save questions</button>
@@ -59,7 +63,7 @@ export function mountUI(root, command, { injected = false } = {}) {
         </div>
       </div>
 
-      <p class="hint">Videos finish step by step in order so locked lessons unlock automatically. Checking quizzes also reads completed quiz reviews.</p>
+      <p class="hint">Complete all alternates between videos and quizzes as prerequisites unlock. Unknown answers and unsupported activities stop with an explanation.</p>
 
       <details>
         <summary>Get quiz answers with AI</summary>
@@ -115,6 +119,11 @@ export function mountUI(root, command, { injected = false } = {}) {
   };
   chrome.storage.local.get("dashboardTheme").then(data => { theme = data.dashboardTheme ?? preferredTheme(); applyTheme(); });
   applyTheme();
+  const applyRunMode = value => { $(".run-mode").value = value === "in-order" ? "in-order" : "concurrent"; };
+  chrome.storage.local.get("dashboardRunMode").then(data => applyRunMode(data.dashboardRunMode));
+  $(".run-mode").onchange = run(async () => {
+    await chrome.storage.local.set({ dashboardRunMode: $(".run-mode").value });
+  });
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== "local") return;
     if (changes.dashboardTheme) {
@@ -124,6 +133,7 @@ export function mountUI(root, command, { injected = false } = {}) {
     if (changes.answerRepository && root.activeElement !== $(".repository")) {
       $(".repository").value = changes.answerRepository.newValue ?? "AntiTamper/BDHV-autocomplete";
     }
+    if (changes.dashboardRunMode && !$(".run-mode").disabled) applyRunMode(changes.dashboardRunMode.newValue);
   });
 
   $(".theme").onclick = run(async () => {
@@ -157,8 +167,7 @@ export function mountUI(root, command, { injected = false } = {}) {
       notice = null;
       hideExportBanner();
       const action = button.dataset.action;
-      // Finish videos button runs in order automatically so sequential courses unlock step by step.
-      await call(action === "complete-video" ? { action, inOrder: true } : { action });
+      await call(action.startsWith("complete-") ? { action, inOrder: $(".run-mode").value === "in-order" } : { action });
     });
   });
   // Stop must never be blocked by another pending UI operation.
@@ -274,6 +283,7 @@ export function mountUI(root, command, { injected = false } = {}) {
     const differentPage = state.pageCourseId && state.selected && state.pageCourseId !== state.selected;
     $(".build-info").textContent = `v${version}${state.selected ? ` · selected course #${state.selected}` : ""}${differentPage ? ` · this tab shows course #${state.pageCourseId}` : ""}`;
     select.disabled = Boolean(state.busy);
+    $(".run-mode").disabled = Boolean(state.busy);
     shell.querySelectorAll("[data-action], .import, .export").forEach(button => {
       button.disabled = Boolean(state.busy) || !state.selected;
     });

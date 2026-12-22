@@ -181,7 +181,8 @@ export function startDashboard() {
       courses.set(id, { id, title: course.title });
       update({ courses: [...courses.values()], percent: course.percent });
       const completing = action.startsWith("complete-");
-      const activities = course.activities.filter(x => completing || x.type === (action.includes("quiz") ? "quiz" : "video"));
+      const matchesScope = item => action === "complete-all" || item.type === (action.includes("quiz") ? "quiz" : "video");
+      const activities = course.activities.filter(matchesScope);
       const quizActivities = activities.filter(x => x.type === "quiz");
       const quizAction = quizActivities.length > 0;
       const answers = quizAction ? await bank(id, signal) : null;
@@ -308,7 +309,7 @@ export function startDashboard() {
                 throw error;
               }
               if (review.status === "not-started") {
-                finish("Not started · click Finish quizzes to load");
+                finish("Not started · click Complete quizzes to load");
                 return;
               }
               if (review.status === "ok" && review.questions.length > 0) {
@@ -316,13 +317,13 @@ export function startDashboard() {
                 upsertRecord(records, activity, review.questions, matches, review.passed);
                 if (review.passed) finish(`Passed · portal syncing (${review.questions.length} questions)`);
                 else if (review.retakesLeft === 0) finish(`Failed · no retakes left (${review.questions.length} questions)`);
-                else finish(`Failed attempt · ${review.questions.length} questions (click Finish quizzes to retry)`);
+                else finish(`Failed attempt · ${review.questions.length} questions (click Complete quizzes to retry)`);
                 return;
               }
               if (review.status === "review-disabled") {
                 if (review.passed) finish("Passed · portal syncing");
                 else if (review.retakesLeft === 0) finish("Failed · no retakes left");
-                else finish("Failed attempt · click Finish quizzes to retry");
+                else finish("Failed attempt · click Complete quizzes to retry");
                 return;
               }
               throw error;
@@ -472,7 +473,7 @@ export function startDashboard() {
         if (completing && sequentialMode) {
           // Strict 1-by-1 syllabus order: complete item -> recheck portal state -> advance to next.
           const latest = await refreshCourseState();
-          const orderedPending = latest.activities.filter(item => !settled.has(item.id));
+          const orderedPending = latest.activities.filter(item => matchesScope(item) && !settled.has(item.id));
           for (const item of orderedPending) {
             if (signal.aborted) break;
             const prevConfirmed = confirmed.size;
@@ -503,7 +504,7 @@ export function startDashboard() {
           if (completing && sequentialMode && !signal.aborted) {
             // Auto-detected CSE_StudyInOrder mid-parallel: switch immediately to strict 1-by-1 syllabus order for all unsettled lessons!
             const latest = await refreshCourseState();
-            const remaining = latest.activities.filter(item => !settled.has(item.id));
+            const remaining = latest.activities.filter(item => matchesScope(item) && !settled.has(item.id));
             if (remaining.length && (confirmed.size > before || remaining.some(item => !checked.has(item.id)))) {
               pending = remaining;
               update({ status: "In-order requirement detected · switching to sequential mode" });
@@ -533,11 +534,16 @@ export function startDashboard() {
       }
       if (latest) update({ percent: latest.percent });
       const complete = latest?.percent === 100 && latest.remaining === 0 && latest.completed > 0;
+      const scopeComplete = latest && activities.length > 0 && latest.activities.filter(matchesScope).every(item => item.complete);
+      const scopeLabel = action.includes("quiz") ? "Quizzes" : "Videos";
       const blockedCount = rows.filter(row => BLOCKER_STATUS.test(row.status)).length;
       const result = signal.aborted
         ? "Stopped"
         : completing
-          ? complete ? "Course complete" : "Stopped · course has blockers or pending portal confirmation"
+          ? action === "complete-all"
+            ? complete ? "Course complete" : "Stopped · course has blockers or pending portal confirmation"
+            : activities.length === 0 ? `No ${scopeLabel.toLowerCase()} found`
+            : scopeComplete ? `${scopeLabel} complete` : `Stopped · ${scopeLabel.toLowerCase()} have blockers or pending portal confirmation`
           : "Finished";
       const completedNote = !completing && scanSummary?.completedQuestions > 0
         ? ` Grabbed ${scanSummary.completedQuestions} completed question${scanSummary.completedQuestions === 1 ? "" : "s"}.`
@@ -591,10 +597,10 @@ export function startDashboard() {
       if (!selected) throw new Error("Choose a detected course first.");
       const file = validateFile(message.file, selected);
       await chrome.storage.local.set({ [`quiz.answers.${selected}`]: file });
-      update({ status: `${entriesOf(file).filter(q => q.answers.length).length} answers loaded. Click Check quizzes or Finish quizzes.` });
+      update({ status: `${entriesOf(file).filter(q => q.answers.length).length} answers loaded. Click Check quizzes or Complete quizzes.` });
       return state;
     }
-    if (["scan-video", "complete-video", "scan-quiz", "complete-quiz"].includes(message.action)) {
+    if (["scan-video", "complete-video", "scan-quiz", "complete-quiz", "complete-all"].includes(message.action)) {
       void execute(message.action, { inOrder: message.inOrder === true }).catch(error => update({ busy: false, status: error.message }));
       return state;
     }

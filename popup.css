@@ -156,3 +156,4 @@ textarea { height: 112px; resize: vertical; font-size: 12px; margin-bottom: 8px;
 .results li.row-ok small { color: var(--ok); }
 .results li.row-warn small { color: var(--warn); }
 .results li.row-err small { color: var(--err); }
+.complete-all { width: 100%; margin-top: 4px; }
