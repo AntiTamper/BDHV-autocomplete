@@ -99,7 +99,7 @@ try {
     if (rejectVideoProgress && path.endsWith('/update-course-content-user')) {
       writes.push({ path, body });
       assert.equal(body.completeRatio, 100);
-      assert.equal(body.allTimeLearned, 0);
+      assert.ok([0, 42].includes(body.allTimeLearned));
       return route.fulfill({ status: 400, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': origin }, body: JSON.stringify({ code: 400, data: false, errors: [{ location: 'TimeLearned', message: 'USR_ValueInvalid' }] }) });
     }
     active++;
@@ -419,12 +419,13 @@ try {
   assert.ok(rejectedState.rows.some(row => row.status.includes('TimeLearned:USR_ValueInvalid')), JSON.stringify(rejectedState));
   assert.ok(rejectedState.rows.every(row => !/Watching|keep this video playing/.test(row.status)));
   const rejectedWrites = writes.slice(beforeRejectedWrites);
-  assert.equal(rejectedWrites.filter(x => x.path.endsWith('/update-course-content-user')).length, 1);
+  assert.equal(rejectedWrites.filter(x => x.path.endsWith('/update-course-content-user')).length, 2);
   assert.equal(rejectedWrites.filter(x => x.path.endsWith('/update-status-complete')).length, 1);
   assert.equal(completed.size, 1, 'Basic completion must succeed independently of progress rejection');
   assert.ok(rejectedState.rows.some(row => row.status.startsWith('Complete · percentage sync blocked')));
   assert.ok(rejectedWrites[0].path.endsWith('/update-course-content-user'));
   assert.equal(rejectedWrites[0].body.allTimeLearned, 0, 'v2.0.1 progress uses recorded time');
+  assert.deepEqual(rejectedWrites.filter(x => x.path.endsWith('/update-course-content-user')).map(x => x.body.allTimeLearned), [0, 42]);
   rejectVideoCompletion = true; completed.clear(); ratio.clear();
   const allRejectedStart = writes.length;
   await command({ action: 'complete-all', inOrder: true });
@@ -433,7 +434,7 @@ try {
   assert.ok(allRejectedState.rows.some(row => row.status.startsWith('Portal error: participation')));
   const allRejectedWrites = writes.slice(allRejectedStart);
   assert.equal(allRejectedWrites.filter(x => x.path.endsWith('/set-complete-course-content-basic')).length, 2);
-  assert.equal(allRejectedWrites.filter(x => x.path.endsWith('/update-course-content-user')).length, 2);
+  assert.equal(allRejectedWrites.filter(x => x.path.endsWith('/update-course-content-user')).length, 4);
   assert.equal(allRejectedWrites.filter(x => x.path.endsWith('/update-status-complete')).length, 2);
   rejectVideoCompletion = false;
   rejectVideoProgress = false;

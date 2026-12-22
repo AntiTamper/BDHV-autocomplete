@@ -30,9 +30,10 @@ test('already stored 100% skips redundant percentage writes', async () => {
   assert.equal(queue.calls.filter(x => x.options.method === 'POST').length, 0);
 });
 
-function completionScenario({ basic = true, status = false, progressRejected = true, progressCompletes = false, blocked = false } = {}) {
+function completionScenario({ basic = true, status = false, progressRejected = true, forcedProgressRejected = progressRejected, progressCompletes = false, blocked = false } = {}) {
   let complete = false;
   let ratio = 0;
+  let learned = 0;
   const writes = [];
   const api = createBackend({ storage: syntheticStorage(), fetchImpl: async (url, options) => {
     const path = new URL(url).pathname;
@@ -42,7 +43,7 @@ function completionScenario({ basic = true, status = false, progressRejected = t
         if (complete) course.contents[0].listCourseContent[0].statusName = 'CourseService.LearnerCompleted';
         return jsonResponse(course);
       }
-      return jsonResponse(syntheticLessonData(syntheticIds.video, { time: 401, minuteOfLearn: 360, timeLearned: 0, completeRatio: ratio,
+      return jsonResponse(syntheticLessonData(syntheticIds.video, { time: 401, minuteOfLearn: 360, timeLearned: learned, completeRatio: ratio,
         isLock: blocked, statusName: complete ? 'CourseService.LearnerCompleted' : 'CourseService.LearnerStudying' }));
     }
     const body = JSON.parse(options.body);
@@ -53,9 +54,10 @@ function completionScenario({ basic = true, status = false, progressRejected = t
       return jsonResponse(basic);
     }
     if (path.endsWith('/update-course-content-user')) {
-      assert.equal(body.allTimeLearned, 0);
-      if (!progressRejected) { ratio = 100; if (progressCompletes) complete = true; }
-      return progressRejected ? new Response(JSON.stringify({ code: 400, data: false, errors: [{ location: 'TimeLearned', message: 'USR_ValueInvalid' }] }), { status: 400 }) : jsonResponse(true);
+      assert.ok([0, 401].includes(body.allTimeLearned));
+      const rejected = body.allTimeLearned === 0 ? progressRejected : forcedProgressRejected;
+      if (!rejected) { ratio = 100; learned = body.allTimeLearned; if (progressCompletes) complete = true; }
+      return rejected ? new Response(JSON.stringify({ code: 400, data: false, errors: [{ location: 'TimeLearned', message: 'USR_ValueInvalid' }] }), { status: 400 }) : jsonResponse(true);
     }
     if (path.endsWith('/update-status-complete')) { complete = status; return jsonResponse(status); }
     throw new Error('Unexpected synthetic endpoint');
@@ -69,21 +71,22 @@ test('normal button completion can succeed when reported 360-second progress req
   assert.equal(result.complete, true);
   assert.equal(result.progress, false);
   assert.equal(result.progressError.kind, 'participation');
-  assert.deepEqual(writes.map(x => x.path.split('/').pop()), ['update-course-content-user', 'update-status-complete', 'set-complete-course-content-basic']);
+  assert.deepEqual(writes.map(x => x.path.split('/').pop()), ['update-course-content-user', 'update-course-content-user', 'update-status-complete', 'set-complete-course-content-basic']);
 });
 
 test('status completion is still attempted after basic and progress rejection', async () => {
   const { api, writes } = completionScenario({ basic: false, status: true });
   assert.equal((await api.finishVideo(syntheticIds.video)).complete, true);
-  assert.deepEqual(writes.map(x => x.path.split('/').pop()), ['update-course-content-user', 'update-status-complete']);
+  assert.deepEqual(writes.map(x => x.path.split('/').pop()), ['update-course-content-user', 'update-course-content-user', 'update-status-complete']);
 });
 
-test('all-route rejection never reports success and no mutation is retried', async () => {
+test('all-route rejection never reports success and full-duration fallback is bounded', async () => {
   const { api, writes } = completionScenario({ basic: false, status: false });
   await assert.rejects(api.finishVideo(syntheticIds.video), error => error.kind === 'participation' &&
     error.detail.includes('basic=rejected') && error.detail.includes('status=rejected') &&
     error.retryAfterMs > 0 && error.retryAfterMs <= 362000);
-  assert.equal(writes.length, 3);
+  assert.equal(writes.length, 4);
+  assert.deepEqual(writes.filter(x => x.path.endsWith('/update-course-content-user')).map(x => x.body.allTimeLearned), [0, 401]);
   assert.equal(new Set(writes.map(x => x.path)).size, 3);
   const locked = completionScenario({ blocked: true });
   await assert.rejects(locked.api.finishVideo(syntheticIds.video), error => error.kind === 'locked');
@@ -96,4 +99,26 @@ test('v2.0.1 fast path confirms server-completed video with one progress mutatio
   assert.equal(result.complete, true);
   assert.equal(result.progress, true);
   assert.deepEqual(writes.map(x => x.path.split('/').pop()), ['update-course-content-user']);
+});
+
+test('full duration replaces rejected stored time and completion is independently verified', async () => {
+  const { api, writes } = completionScenario({ forcedProgressRejected: false, progressCompletes: true });
+  const result = await api.finishVideo(syntheticIds.video);
+  assert.equal(result.complete, true);
+  assert.equal(result.progress, true);
+  assert.equal(result.progressError, null);
+  assert.deepEqual(writes.map(x => x.body.allTimeLearned), [0, 401]);
+});
+
+test('a successful response cannot confirm a full-duration update that was not stored', async () => {
+  const raw = syntheticLessonData(syntheticIds.video, { time: 344, timeLearned: 0, completeRatio: 0 });
+  const queue = createFetchQueue([
+    jsonResponse(syntheticCourseData()), jsonResponse(raw), jsonResponse(raw),
+    new Response(JSON.stringify({ code: 400, data: false, errors: [{ location: 'TimeLearned', message: 'USR_ValueInvalid' }] }), { status: 400 }),
+    jsonResponse(true), jsonResponse({ ...raw, completeRatio: 100, timeLearned: 1 }),
+  ]);
+  const api = createBackend({ fetchImpl: queue.fetchImpl, storage: syntheticStorage() });
+  assert.deepEqual(await api.setVideoProgress(raw.courseContentId), { progress: false });
+  assert.deepEqual(queue.calls.filter(x => x.options.method === 'POST').map(x => JSON.parse(x.options.body).allTimeLearned), [0, 344]);
+  assert.equal(queue.remaining, 0);
 });

@@ -1,4 +1,4 @@
-# Extension guide — 2.0.9
+# Extension guide — 2.0.10
 
 Load the downloaded folder with **Load unpacked**, disable older copies, and refresh the signed-in portal tab. The panel shows its version and selected course ID.
 
@@ -13,11 +13,11 @@ Load the downloaded folder with **Load unpacked**, disable older copies, and ref
 
 ## Video requests
 
-Version 2.0.9 restores the v2.0.1-style percentage-first path and payload: send `completeRatio: 100` with `allTimeLearned` preserved from fresh lesson metadata. It requests and verifies completion afterward, with the basic completion endpoint as a fallback. It does not replace recorded time with a guessed minimum or full duration. Progress and actual lesson completion are checked independently from fresh API reads. Only official course progress 100% with no unfinished activities is reported as Course complete.
+Version 2.0.10 first sends `completeRatio: 100` with recorded `allTimeLearned` from fresh lesson metadata. If the server rejects that request with `TimeLearned:USR_ValueInvalid`, it makes one more request with `allTimeLearned` set to the full video duration returned by the server. The duration must be finite and greater than the recorded total. No increasing-time loop is used. The stored percentage and time are checked after acceptance, and actual lesson completion is checked independently. Normal status completion and the basic completion endpoint remain fallbacks. Only official course progress 100% with no unfinished activities is reported as Course complete.
 
-Live checks confirmed fast completion on eligible lessons. Fresh lessons also rejected the same shape. A bounded live ramp test with 100% plus 1, 30, 60, 90 and required seconds returned validation errors. Proportional partial-progress updates were accepted, but that did not establish an immediate 100% method. Omitting time was also rejected on a fresh lesson. There is no supported immediate-completion guarantee.
+Live testing on course 341 confirmed that full duration 469 seconds completed video 9167, with a fresh read showing 100% and completed status. Another video rejected both recorded time zero and full duration 665 seconds. Full-duration requests therefore do not guarantee immediate completion; a rejection remains visible.
 
-`allTimeLearned` is an absolute total, not a per-request increment. The public client merges it with `Math.max`: [client source](https://cdn1-gov1.cls.net.vn/js/ViewContentCourse.a11b8619.js). The [v2.0.1 source](https://github.com/AntiTamper/BDHV-autocomplete/blob/60490f36c17dfd3df56719f0b1e08fca5282db3ee054f80052fa113543436a31/src/backend.js) preserves recorded time. Repeatedly posting larger values is not used as a production strategy because the tested final requests were rejected.
+`allTimeLearned` is an absolute total, not a per-request increment. The public client merges it with `Math.max`: [client source](https://cdn1-gov1.cls.net.vn/js/ViewContentCourse.a11b8619.js). The [v2.0.1 source](https://github.com/AntiTamper/BDHV-autocomplete/blob/60490f36c17dfd3df56719f0b1e08fca5282db3ee054f80052fa113543436a31/src/backend.js) preserves recorded time. The fallback uses the selected lesson's current duration rather than hardcoded course IDs or time values.
 
 On a time-validation rejection, the extension retains one automatic retry after the declared remaining time plus a two-second margin. The countdown makes no network polling requests and needs no manual playback instruction. If that attempt fails, the actual error remains visible. Server timing rules and course requirements still determine acceptance.
 

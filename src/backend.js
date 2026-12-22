@@ -535,17 +535,24 @@ export function createBackend({ courseId = COURSE_ID, fetchImpl = fetch, storage
         !Number.isFinite(timeLearned) || timeLearned < 0) {
       throw new BackendError("schema");
     }
-    const learned = Number.isFinite(raw.time) && raw.time >= 0 ? Math.min(timeLearned, raw.time) : timeLearned;
+    let learned = Number.isFinite(raw.time) && raw.time >= 0 ? Math.min(timeLearned, raw.time) : timeLearned;
     if (completeRatio >= 100 && timeLearned >= learned) return { progress: true };
+    const totals = [learned];
+    if (Number.isFinite(raw.time) && raw.time > learned) totals.push(raw.time);
     let result;
-    try {
-      result = await request("learner/update-course-content-user", null, { signal, method: "POST",
-        body: { id: lesson.enrollmentId, completeRatio: 100, allTimeLearned: learned } });
-    } catch (error) {
-      if (error instanceof BackendError && (error.kind === "server" || error.kind === "participation")) {
-        throw new BackendError(error.kind, error.conditions, `${error.detail} [s=${learned},t=${timeLearned},d=${raw.time ?? "-"},m=${raw.minuteOfLearn ?? "-"}]`);
+    for (let index = 0; index < totals.length; index++) {
+      learned = totals[index];
+      try {
+        result = await request("learner/update-course-content-user", null, { signal, method: "POST",
+          body: { id: lesson.enrollmentId, completeRatio: 100, allTimeLearned: learned } });
+        break;
+      } catch (error) {
+        if (error instanceof BackendError && (error.kind === "server" || error.kind === "participation")) {
+          if (error.kind === "participation" && error.detail.includes("TimeLearned:USR_ValueInvalid") && index + 1 < totals.length) continue;
+          throw new BackendError(error.kind, error.conditions, `${error.detail} [s=${learned},t=${timeLearned},d=${raw.time ?? "-"},m=${raw.minuteOfLearn ?? "-"}]`);
+        }
+        throw error;
       }
-      throw error;
     }
     if (result === false) return { progress: false, rejected: true };
     const verified = await request("learner/get-course-content-detail", params, { signal });

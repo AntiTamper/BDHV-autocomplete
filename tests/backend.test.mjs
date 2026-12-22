@@ -824,7 +824,12 @@ test('completeBasicLesson uses set-complete-course-content-basic and BackendErro
       message: 'USR_UpdateFailed',
       errors: [{ location: 'TimeLearned', locationType: 'parameter', message: 'USR_ValueInvalid', params: [] }],
     }), { status: 400 }),
+    new Response(JSON.stringify({
+      code: 400,
+      data: false,
+      errors: [{ location: 'TimeLearned', message: 'USR_ValueInvalid' }],
+    }), { status: 400 }),
   ]);
   await assert.rejects(participationBackend.setVideoProgress(syntheticIds.video), error =>
-    error.kind === 'participation' && error.detail.includes('TimeLearned:USR_ValueInvalid') && error.detail.includes('[s=0,t=0,d=344,m=240]'));
+    error.kind === 'participation' && error.detail.includes('TimeLearned:USR_ValueInvalid') && error.detail.includes('[s=344,t=0,d=344,m=240]'));
 });
